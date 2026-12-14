@@ -1,7 +1,7 @@
 const LOGS=[["rdc","Studio RDC"],["e1g","1er gauche"],["e1d","1er droit"],["e2","2e étage"],["commun","Plusieurs / immeuble"]];
 const LOGN=Object.fromEntries(LOGS);
 const $=s=>document.querySelector(s),eur=n=>(n||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
-let db,D=[],an=new Date().getFullYear(),filter=null,cur=null,logSel=null;
+let db,D=[],an=new Date().getFullYear(),filter=null,cur=null,logSel=null,editId=null,worker=null,wlog=()=>{};
 const open=()=>new Promise((r,j)=>{const q=indexedDB.open('compta-locations',1);q.onupgradeneeded=()=>{const d=q.result;['dep','rec'].forEach(s=>d.createObjectStore(s,{keyPath:'id',autoIncrement:true}));d.createObjectStore('prm')};q.onsuccess=()=>{db=q.result;r()};q.onerror=()=>j(q.error)});
 const req=r=>new Promise((ok,ko)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
 const put=(s,v)=>req(db.transaction(s,'readwrite').objectStore(s).put(v)),del=(s,k)=>req(db.transaction(s,'readwrite').objectStore(s).delete(k));
@@ -13,35 +13,83 @@ function render(){const d=D.filter(x=>x.date.startsWith(String(an)));$('#ya').te
  bars('#blog',LOGS.map(l=>[l[1],sum(d.filter(x=>x.logement===l[0])),l[0]]).filter(r=>r[1]>0),'logement');
  bars('#bcat',CATS.map((c,i)=>[c[0],sum(d.filter(x=>x.categorie===c[0])),c[0]]).filter(r=>r[1]>0),'categorie');
  let l=d;if(filter)l=d.filter(x=>x[filter.k]===filter.v);$('#reset').hidden=!filter;$('#ltitle').textContent=filter?`Dépenses : ${filter.k==='logement'?LOGN[filter.v]:filter.v} (${eur(sum(l))})`:'Dernières dépenses';
- $('#liste').innerHTML=(filter?l:l.slice(0,15)).map(x=>`<div class="li"><div><b>${x.fournisseur}</b><div class="note">${fdate(x.date)} · ${LOGN[x.logement]||''} · ${x.categorie}${x.objet?' · '+x.objet:''}</div></div><div class="r"><b>${eur(x.montant)}</b><div>${x.img?`<a href="#" class="lk" data-f="${x.id}">facture</a> `:''}<button class="x" data-d="${x.id}" title="Supprimer">×</button></div></div></div>`).join('')||'<p class="note">Ajoutez votre première facture avec le bouton ci-dessus.</p>';
+ $('#liste').innerHTML=(filter?l:l.slice(0,15)).map(x=>`<div class="li" data-e="${x.id}" style="cursor:pointer"><div><b>${x.fournisseur}</b><div class="note">${fdate(x.date)} · ${LOGN[x.logement]||''} · ${x.categorie}${x.objet?' · '+x.objet:''}</div></div><div class="r"><b>${eur(x.montant)}</b><div>${x.img?`<a href="#" class="lk" data-f="${x.id}">facture</a> `:''}<button class="x" data-d="${x.id}" title="Supprimer">×</button></div></div></div>`).join('')||'<p class="note">Ajoutez votre première facture avec le bouton ci-dessus.</p>';
  document.querySelectorAll('.row').forEach(b=>b.onclick=()=>{filter=(filter&&filter.k===b.dataset.k&&filter.v===b.dataset.v)?null:{k:b.dataset.k,v:b.dataset.v};render()});
+  document.querySelectorAll('#liste [data-e]').forEach(r=>r.onclick=e=>{if(e.target.closest('a,button'))return;editDep(+r.dataset.e)});
  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{if(confirm('Supprimer cette dépense ?')){await del('dep',+b.dataset.d);load()}});
  document.querySelectorAll('[data-f]').forEach(a=>a.onclick=e=>{e.preventDefault();const x=D.find(v=>v.id==a.dataset.f);window.open(URL.createObjectURL(new Blob([x.img],{type:x.mime})))})}
 // --- lecture de la facture
 const toCanvas=(img,max)=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c};
 const loadImg=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
-async function ocr(canvas){const {data}=await Tesseract.recognize(canvas,'fra',{logger:m=>{if(m.status==='recognizing text')$('#stat').textContent=`Lecture de la facture… ${Math.round(m.progress*100)} %`;else if(m.status&&m.status.includes('loading'))$('#stat').textContent='Préparation de la lecture… (première fois : quelques secondes)'}});return data.text}
-async function scanFile(file){openModal();$('#stat').className='stat';$('#stat').textContent='Lecture de la facture…';let text='',blob=file,mime=file.type;
- try{if(file.type==='application/pdf'){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const pg=await pdf.getPage(1);const tc=await pg.getTextContent();text=tc.items.map(i=>i.str+(i.hasEOL?'\n':' ')).join('');const vp=pg.getViewport({scale:2}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;$('#prev').src=cv.toDataURL('image/jpeg',.8);if(text.replace(/\s/g,'').length<40)text=await ocr(cv);}
-  else{const url=URL.createObjectURL(file),img=await loadImg(url);$('#prev').src=url;const big=toCanvas(img,2200);text=await ocr(big);const small=toCanvas(img,1600);blob=await new Promise(r=>small.toBlob(r,'image/jpeg',.82));mime='image/jpeg'}
-  cur={blob,mime};const a=analyse(text);fill(a);$('#stat').className='stat done';$('#stat').textContent=(a.montant||a.date||a.fournisseur)?'Facture lue. Vérifiez les champs, puis choisissez le logement.':'Lecture peu lisible : complétez les champs à la main.'}
- catch(e){cur={blob,mime};fill({});$('#stat').className='stat warn';$('#stat').textContent='La lecture automatique a échoué (connexion ?). Complétez les champs à la main.'}}
+async function getWorker(){if(!worker)worker=await Tesseract.createWorker('fra',1,{logger:m=>wlog(m)});return worker}
+async function ocr(canvas){wlog=m=>{if(m.status==='recognizing text')$('#stat').textContent=`Lecture de la facture… ${Math.round(m.progress*100)} %`;else if(m.status&&m.status.includes('loading'))$('#stat').textContent='Préparation de la lecture… (première fois : quelques secondes)'};const w=await getWorker();return (await w.recognize(canvas)).data.text}
+async function readFile(file){// renvoie {text,blob,mime}
+ if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const pg=await pdf.getPage(1);const tc=await pg.getTextContent();let text=tc.items.map(i=>i.str+(i.hasEOL?'\n':' ')).join('');const vp=pg.getViewport({scale:2}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;if(text.replace(/\s/g,'').length<40)text=await ocr(cv);return{text,blob:file,mime:'application/pdf',preview:cv.toDataURL('image/jpeg',.7)}}
+ const url=URL.createObjectURL(file),img=await loadImg(url);const text=await ocr(toCanvas(img,2200));const small=toCanvas(img,1600);const blob=await new Promise(r=>small.toBlob(r,'image/jpeg',.82));return{text,blob,mime:'image/jpeg',preview:url}}
+async function scanFile(file){openModal();$('#stat').className='stat';$('#stat').textContent='Lecture de la facture…';
+ try{const r=await readFile(file);$('#prev').src=r.preview;cur={blob:r.blob,mime:r.mime,src:srcKey(file)};const a=analyse(r.text);fill(a);$('#stat').className='stat done';$('#stat').textContent=(a.montant||a.date||a.fournisseur)?'Facture lue. Vérifiez les champs, puis choisissez le logement.':'Lecture peu lisible : complétez les champs à la main.'}
+ catch(e){cur={blob:file,mime:file.type,src:srcKey(file)};fill({});$('#stat').className='stat warn';$('#stat').textContent='La lecture automatique a échoué (connexion ?). Complétez les champs à la main.'}}
+const srcKey=f=>`${f.name}|${f.size}|${f.lastModified}`;
 function fill(a){const f=$('#form');f.date.value=a.date||new Date().toISOString().slice(0,10);f.montant.value=a.montant??'';f.fournisseur.value=a.fournisseur||'';f.objet.value=a.objet||'';$('#cat').value=a.cat!=null?CATS[a.cat][0]:CATS[CATS.length-1][0];if(a.cat==null)$('#cat').value='';hint();
  ['date','montant','fournisseur','objet'].forEach(k=>f[k].classList.toggle('auto',!!a[k]))}
 function hint(){const c=CATS.find(x=>x[0]===$('#cat').value);$('#catHint').textContent=c?`Rubrique de la liasse : ${c[1]}.`:''}
-function openModal(){logSel=null;cur=null;$('#err').textContent='';document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));$('#form').reset();$('#prev').removeAttribute('src');$('#scan').hidden=false;$('#modal').hidden=false;document.body.style.overflow='hidden'}
-function closeModal(){$('#modal').hidden=true;document.body.style.overflow=''}
+function setLog(l){logSel=l;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.l===l))}
+function openModal(){editId=null;$('#mt').textContent='Nouvelle facture';$('#del').hidden=true;setLog(null);cur=null;$('#err').textContent='';$('#form').reset();$('#prev').removeAttribute('src');$('#scan').hidden=false;$('#stat').textContent='';$('#modal').hidden=false;document.body.style.overflow='hidden'}
+function closeModal(){$('#modal').hidden=true;document.body.style.overflow=($('#allm').hidden&&$('#imp').hidden)?'':'hidden'}
+function editDep(id){const x=D.find(v=>v.id===id);if(!x)return;openModal();editId=id;cur={};$('#mt').textContent='Modifier la dépense';$('#del').hidden=false;const f=$('#form');f.date.value=x.date;f.montant.value=x.montant;f.fournisseur.value=x.fournisseur;f.objet.value=x.objet||'';$('#cat').value=x.categorie;hint();setLog(x.logement);
+ if(x.img){$('#prev').src=URL.createObjectURL(new Blob([x.img],{type:x.mime}));$('#stat').className='stat';$('#stat').textContent=x.src?'Facture importée : '+x.src.split('|')[0]:'Facture enregistrée.'}else $('#scan').hidden=true}
+// --- liste complète
+function openAll(){$('#allm').hidden=false;document.body.style.overflow='hidden';const ys=[...new Set(D.map(x=>x.date.slice(0,4)).concat(String(an)))].sort().reverse();$('#fl').innerHTML=ys.map(y=>`<option ${+y===an?'selected':''}>${y}</option>`).join('')+'<option value="">Toutes les années</option>';renderAll()}
+function renderAll(){const y=$('#fl').value,q=strip($('#q').value||''),o=$('#ord').value==='asc'?1:-1;let l=D.filter(x=>(!y||x.date.startsWith(y))&&(!q||strip([x.fournisseur,x.objet,x.categorie,LOGN[x.logement],x.montant,fdate(x.date)].join(' ')).includes(q))).sort((a,b)=>o*a.date.localeCompare(b.date)||o*(a.id-b.id));
+ $('#allt').textContent=`Toutes les dépenses (${l.length} · ${eur(sum(l))})`;
+ $('#allist').innerHTML=l.map(x=>`<div class="ar" data-e="${x.id}"><span>${fdate(x.date)}</span><span><b>${x.fournisseur}</b><div class="n">${x.objet||''}</div></span><span class="c3 n">${LOGN[x.logement]||''}<br>${x.categorie}</span><span class="a">${eur(x.montant)}</span></div>`).join('')||'<p class="note">Aucune dépense.</p>';
+ document.querySelectorAll('[data-e]').forEach(r=>r.onclick=()=>editDep(+r.dataset.e))}
+// --- import d'un dossier
+let Q=[],imp=false;
+const EXT=/\.(jpe?g|png|webp|pdf)$/i;
+async function walk(h,path,out){for await(const [n,e] of h.entries()){if(n.startsWith('.'))continue;if(e.kind==='directory')await walk(e,path+n+'/',out);else if(EXT.test(n))out.push({h:e,path:path+n})}}
+async function pickDir(){const note=$('#impnote');note.textContent='';let files=[];
+ if(window.showDirectoryPicker){try{const d=await showDirectoryPicker({mode:'read'});const out=[];note.textContent='Recherche des fichiers…';await walk(d,'',out);files=await Promise.all(out.map(async o=>{const f=await o.h.getFile();f.rel=o.path;return f}))}catch(e){if(e.name==='AbortError')return;note.textContent='Accès au dossier impossible : '+e.message;return}}
+ startImport(files)}
+function startImport(files){files=files.filter(f=>EXT.test(f.name)).sort((a,b)=>(a.rel||a.webkitRelativePath||a.name).localeCompare(b.rel||b.webkitRelativePath||b.name));if(!files.length){$('#impnote').textContent='Aucune image ni PDF trouvé dans ce dossier.';return}
+ if(files.length>300){$('#impnote').textContent=`${files.length} fichiers : seuls les 300 premiers sont traités.`;files=files.slice(0,300)}
+ const known=new Set(D.map(x=>x.src).filter(Boolean));Q=files.map(f=>({f,key:srcKey(f),rel:f.rel||f.webkitRelativePath||f.name,st:'wait',a:null,on:true,log:'',dup:known.has(srcKey(f))}));Q.forEach(q=>{if(q.dup)q.on=false});
+ $('#imp0').hidden=true;$('#imp1').hidden=false;$('#imperr').textContent='';renderQ();processQ()}
+async function processQ(){imp=true;let n=0;const todo=Q.filter(q=>q.st==='wait'&&!q.dup);for(const q of todo){n++;$('#impst').textContent=`Lecture des factures… ${n} sur ${todo.length}`;$('#impbar').style.width=(n-1)/todo.length*100+'%';try{wlog=()=>{};const r=await readFile(q.f);q.blob=r.blob;q.mime=r.mime;q.a=analyse(r.text);q.st='ok';if(!(q.a.montant&&q.a.date))q.warn=true;const d=D.find(x=>x.date===q.a.date&&Math.abs(x.montant-(q.a.montant||-1))<.005);if(d){q.dup=true;q.on=false}}catch(e){q.st='err';q.a={};q.on=false}renderQ(true)}
+ $('#impbar').style.width='100%';$('#impst').textContent=`Lecture terminée : ${todo.length} fichier${todo.length>1?'s':''} lu${todo.length>1?'s':''}. Vérifiez, choisissez le logement, puis enregistrez.`;imp=false;renderQ()}
+function renderQ(light){const box=$('#implist');if(light&&box.children.length===Q.length){Q.forEach((q,i)=>updRow(i));return}
+ box.innerHTML=Q.map((q,i)=>rowHtml(q,i)).join('');box.querySelectorAll('[data-i]').forEach(el=>{el.onchange=el.oninput=()=>{const q=Q[+el.dataset.i],k=el.dataset.k;if(k==='on')q.on=el.checked;else if(k==='log')q.log=el.value;else if(k==='cat')q.a.cat=el.value===''?null:CATS.findIndex(c=>c[0]===el.value);else if(k==='montant')q.a.montant=parseFloat(el.value);else q.a[k]=el.value}})
+ $('#impsave').textContent=`Enregistrer les factures cochées`}
+function rowHtml(q,i){const a=q.a||{},st=q.st==='wait'?'En attente de lecture…':q.st==='err'?'Lecture impossible : saisissez à la main ou décochez.':q.dup?'Déjà enregistrée ou doublon probable (décochée).':q.warn?'Lecture incomplète : vérifiez.':'';
+ return `<div class="ir ${q.dup?'dup':''}" id="ir${i}"><input type="checkbox" data-i="${i}" data-k="on" ${q.on?'checked':''}><div class="f"><div class="nm">${q.rel} ${st?'· <b>'+st+'</b>':''}</div>
+ <input type="date" data-i="${i}" data-k="date" value="${a.date||''}"><input type="number" step="0.01" data-i="${i}" data-k="montant" placeholder="Montant" value="${a.montant??''}"><input data-i="${i}" data-k="fournisseur" placeholder="Fournisseur" value="${(a.fournisseur||'').replace(/"/g,'&quot;')}">
+ <input data-i="${i}" data-k="objet" placeholder="Objet" value="${(a.objet||'').replace(/"/g,'&quot;')}"><select data-i="${i}" data-k="cat"><option value="">Rubrique…</option>${CATS.map((c,j)=>`<option ${a.cat===j?'selected':''}>${c[0]}</option>`).join('')}</select>
+ <select data-i="${i}" data-k="log"><option value="">Logement…</option>${LOGS.map(l=>`<option value="${l[0]}" ${q.log===l[0]?'selected':''}>${l[1]}</option>`).join('')}</select></div></div>`}
+function updRow(i){const q=Q[i],el=$('#ir'+i);if(!el)return;if(q.st==='wait')return;const act=document.activeElement;if(el.contains(act))return;const t=document.createElement('div');t.innerHTML=rowHtml(q,i);const n=t.firstElementChild;el.replaceWith(n);n.querySelectorAll('[data-i]').forEach(e=>{e.onchange=e.oninput=()=>{const k=e.dataset.k;if(k==='on')q.on=e.checked;else if(k==='log')q.log=e.value;else if(k==='cat')q.a.cat=e.value===''?null:CATS.findIndex(c=>c[0]===e.value);else if(k==='montant')q.a.montant=parseFloat(e.value);else q.a[k]=e.value}})}
+async function saveQ(){if(imp){$('#imperr').textContent='Patientez : la lecture est en cours.';return}let bad=0,n=0;document.querySelectorAll('.ir').forEach(e=>e.classList.remove('bad'));
+ Q.forEach((q,i)=>{if(!q.on)return;const a=q.a;if(!q.log||!a.date||!(a.montant>0)||!(a.fournisseur||'').trim()||a.cat==null){bad++;$('#ir'+i).classList.add('bad')}});
+ if(bad){$('#imperr').textContent=`${bad} ligne${bad>1?'s':''} à compléter (logement, date, montant, fournisseur et rubrique sont obligatoires).`;return}
+ for(const q of Q){if(!q.on)continue;const a=q.a,c=CATS[a.cat];const o={date:a.date,montant:a.montant,fournisseur:a.fournisseur.trim(),objet:(a.objet||'').trim(),categorie:c[0],rubrique:c[1],logement:q.log,src:q.key};if(q.blob){o.img=await q.blob.arrayBuffer();o.mime=q.mime}await put('dep',o);n++}
+ closeImp();await load();toast(`${n} dépense${n>1?'s':''} enregistrée${n>1?'s':''}.`)}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),4000)}
+function closeImp(){$('#imp').hidden=true;Q=[];$('#imp0').hidden=false;$('#imp1').hidden=true;$('#implist').innerHTML='';document.body.style.overflow=''}
 async function init(){await open();
  $('#cat').innerHTML='<option value="">— Choisir une rubrique —</option>'+CATS.map(c=>`<option>${c[0]}</option>`).join('');$('#cat').onchange=hint;
  $('#chips').innerHTML=LOGS.map(l=>`<button type="button" class="chip" data-l="${l[0]}">${l[1]}</button>`).join('');
- document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{logSel=c.dataset.l;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));$('#err').textContent=''});
+ document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{setLog(c.dataset.l);$('#err').textContent=''});
  const y=new Date().getFullYear();$('#annee').innerHTML=[y,y-1,y-2].map(v=>`<option>${v}</option>`).join('');$('#annee').onchange=e=>{an=+e.target.value;filter=null;render()};
  ['#f1','#f2'].forEach(s=>$(s).onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)scanFile(f)});
  $('#manuel').onclick=()=>{openModal();$('#scan').hidden=true;cur={};fill({})};
  $('#close').onclick=closeModal;$('#reset').onclick=()=>{filter=null;render()};
  $('#form').onsubmit=async e=>{e.preventDefault();const f=e.target;if(!logSel){$('#err').textContent='Choisissez le logement concerné.';return}if(!f.categorie.value){$('#err').textContent='Choisissez une rubrique.';return}
-  const c=CATS.find(x=>x[0]===f.categorie.value);const o={date:f.date.value,montant:+f.montant.value,fournisseur:f.fournisseur.value.trim(),objet:f.objet.value.trim(),categorie:f.categorie.value,rubrique:c[1],logement:logSel};if(cur&&cur.blob){o.img=await cur.blob.arrayBuffer();o.mime=cur.mime}
-  await put('dep',o);closeModal();an=+o.date.slice(0,4)||an;if([...$('#annee').options].some(x=>+x.value===an))$('#annee').value=an;filter=null;load()};
+  const c=CATS.find(x=>x[0]===f.categorie.value);const o={date:f.date.value,montant:+f.montant.value,fournisseur:f.fournisseur.value.trim(),objet:f.objet.value.trim(),categorie:f.categorie.value,rubrique:c[1],logement:logSel};
+  if(editId){const old=D.find(v=>v.id===editId);Object.assign(old,o);await put('dep',old)}else{if(cur&&cur.blob){o.img=await cur.blob.arrayBuffer();o.mime=cur.mime}if(cur&&cur.src)o.src=cur.src;await put('dep',o);an=+o.date.slice(0,4)||an;if([...$('#annee').options].some(x=>+x.value===an))$('#annee').value=an;filter=null}
+  closeModal();await load();if(!$('#allm').hidden)renderAll()};
+ $('#del').onclick=async()=>{if(editId&&confirm('Supprimer cette dépense ?')){await del('dep',editId);closeModal();await load();if(!$('#allm').hidden)renderAll()}};
+ $('#ball').onclick=openAll;$('#allx').onclick=()=>{$('#allm').hidden=true;document.body.style.overflow=''};['#q','#ord','#fl'].forEach(i=>$(i).oninput=renderAll);
+ $('#bimp').onclick=()=>{$('#imp').hidden=false;document.body.style.overflow='hidden';$('#impnote').textContent='';const ok=!!window.showDirectoryPicker;$('#pick').hidden=!ok;$('#pickfb').hidden=ok;if(!ok)$('#impnote').textContent='Ce navigateur ne permet pas de parcourir un dossier directement : utilisez le sélecteur ci-dessous.'};
+ $('#pick').onclick=pickDir;$('#dirin').onchange=e=>{const fl=[...e.target.files];e.target.value='';startImport(fl)};$('#impx').onclick=()=>{if(imp&&!confirm('Une lecture est en cours. Fermer quand même ?'))return;closeImp()};$('#impsave').onclick=saveQ;
+ $('#allog').innerHTML='<option value="">Choisir…</option>'+LOGS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('');$('#allog').onchange=e=>{Q.forEach(q=>{if(q.on)q.log=e.target.value});renderQ()};
  $('#bx').onclick=exportXlsx;$('#bj').onclick=backup;$('#restore').onchange=restore;await load();
  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}
 function dl(n,b){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()}

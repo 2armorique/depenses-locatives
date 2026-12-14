@@ -5,16 +5,29 @@
  <section class="hero card"><div><span class="lbl">Total des dépenses <b id="ya"></b></span><div class="big" id="total">0 €</div><div class="sub" id="sub"></div></div>
   <div class="acts"><label class="btn big-btn">📷 Ajouter une facture<input type="file" id="f1" accept="image/*,application/pdf" capture="environment" hidden></label>
   <label class="btn alt">Choisir un fichier<input type="file" id="f2" accept="image/*,application/pdf" hidden></label>
+  <button class="btn alt" id="bimp">📁 Importer un dossier de factures</button>
   <button class="lnk" id="manuel">Saisir sans scanner</button></div></section>
  <section class="card"><h2>Par logement</h2><div id="blog"></div></section>
  <section class="card"><h2>Par rubrique fiscale</h2><div id="bcat"></div></section>
- <section class="card"><div class="bar"><h2 id="ltitle">Dernières dépenses</h2><button class="lnk" id="reset" hidden>Tout afficher</button></div><div id="liste"></div></section>
+ <section class="card"><div class="bar"><h2 id="ltitle">Dernières dépenses</h2><span><button class="lnk" id="reset" hidden>Tout afficher</button><button class="btn alt sm" id="ball">Tout voir et modifier</button></span></div><div id="liste"></div></section>
  <section class="card"><h2>Exporter</h2><p class="note">Données stockées dans ce navigateur uniquement. Exportez régulièrement.</p>
   <button class="btn alt" id="bx">Excel de l'année</button> <button class="btn alt" id="bj">Sauvegarde complète</button> <label class="btn alt">Restaurer<input type="file" id="restore" accept=".json" hidden></label></section>
 </main>
 <footer class="w note">Aide à la tenue de comptabilité, sans valeur de conseil fiscal. Les rubriques proposées sont des suggestions à valider avec votre comptable.</footer>
+<div id="allm" class="modal" hidden><div class="sheet wide">
+ <div class="bar"><h2 id="allt">Toutes les dépenses</h2><button class="x" id="allx" aria-label="Fermer">×</button></div>
+ <div class="tools"><input id="q" placeholder="Rechercher (fournisseur, objet, rubrique…)"><select id="ord"><option value="desc">Plus récentes d'abord</option><option value="asc">Plus anciennes d'abord</option></select><select id="fl"></select></div>
+ <p class="note">Touchez une ligne pour modifier ou supprimer la dépense.</p><div id="allist"></div></div></div>
+<div id="imp" class="modal" hidden><div class="sheet wide">
+ <div class="bar"><h2>Importer un dossier de factures</h2><button class="x" id="impx" aria-label="Fermer">×</button></div>
+ <div id="imp0"><p>Choisissez le dossier de votre ordinateur qui contient vos factures (les sous-dossiers sont inclus). Les images (JPG, PNG) et les PDF sont lus automatiquement. Vous vérifiez ensuite chaque ligne avant l'enregistrement. Vos fichiers ne quittent pas votre ordinateur.</p>
+ <button class="btn big-btn" id="pick">Choisir le dossier</button> <label class="lnk" id="pickfb" hidden>Choisir le dossier<input type="file" id="dirin" webkitdirectory multiple hidden></label>
+ <p class="note" id="impnote"></p></div>
+ <div id="imp1" hidden><div class="stat" id="impst"></div><div class="meter"><i id="impbar"></i></div>
+  <div class="tools"><label class="inl">Logement pour toutes les lignes cochées <select id="allog"></select></label></div>
+  <div id="implist"></div><div class="err" id="imperr"></div><button class="btn big-btn" id="impsave">Enregistrer</button></div></div></div>
 <div id="modal" class="modal" hidden><div class="sheet">
- <div class="bar"><h2>Nouvelle facture</h2><button class="x" id="close" aria-label="Fermer">×</button></div>
+ <div class="bar"><h2 id="mt">Nouvelle facture</h2><button class="x" id="close" aria-label="Fermer">×</button></div>
  <div id="scan" class="scan"><img id="prev" alt="Facture"><div id="stat" class="stat"></div></div>
  <form id="form">
   <div class="g2"><label>Date<input type="date" name="date" required></label><label>Montant TTC (€)<input type="number" step="0.01" min="0" name="montant" required></label></div>
@@ -24,7 +37,7 @@
   <p class="hint" id="catHint"></p>
   <div class="q">Quel logement est concerné ?</div><div class="chips" id="chips"></div>
   <div id="err" class="err"></div>
-  <button class="btn big-btn" id="save">Enregistrer</button>
+  <button class="btn big-btn" id="save">Enregistrer</button> <button type="button" class="lnk dang" id="del" hidden>Supprimer cette dépense</button>
  </form></div></div>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
