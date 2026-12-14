@@ -7,11 +7,13 @@
   <label class="btn alt">Choisir un fichier<input type="file" id="f2" accept="image/*,application/pdf" hidden></label>
   <button class="btn alt" id="bimp">📁 Importer un dossier de factures</button>
   <button class="lnk" id="manuel">Saisir sans scanner</button></div></section>
+ <section class="card bk" id="bk"><div class="bkt"><div><div class="lbl">Sauvegarde de vos dépenses</div><div id="bkd" class="bkd"></div><div id="bkf" class="note"></div></div>
+  <div class="acts"><button class="btn" id="bsave">Sauvegarder maintenant</button><label class="btn alt">Restaurer<input type="file" id="restore" accept=".json" hidden></label></div></div><div id="bkm" class="note"></div></section>
  <section class="card"><h2>Par logement</h2><div id="blog"></div></section>
  <section class="card"><h2>Par rubrique fiscale</h2><div id="bcat"></div></section>
  <section class="card"><div class="bar"><h2 id="ltitle">Dernières dépenses</h2><span><button class="lnk" id="reset" hidden>Tout afficher</button><button class="btn alt sm" id="ball">Tout voir et modifier</button></span></div><div id="liste"></div></section>
  <section class="card"><h2>Exporter</h2><p class="note">Données stockées dans ce navigateur uniquement. Exportez régulièrement.</p>
-  <button class="btn alt" id="bx">Excel de l'année</button> <button class="btn alt" id="bj">Sauvegarde complète</button> <label class="btn alt">Restaurer<input type="file" id="restore" accept=".json" hidden></label></section>
+  <button class="btn alt" id="bx">Excel de l'année</button></section>
 </main>
 <footer class="w note">Aide à la tenue de comptabilité, sans valeur de conseil fiscal. Les rubriques proposées sont des suggestions à valider avec votre comptable.</footer>
 <div id="allm" class="modal" hidden><div class="sheet wide">
@@ -26,6 +28,9 @@
  <div id="imp1" hidden><div class="stat" id="impst"></div><div class="meter"><i id="impbar"></i></div>
   <div class="tools"><label class="inl">Logement pour toutes les lignes cochées <select id="allog"></select></label></div>
   <div id="implist"></div><div class="err" id="imperr"></div><button class="btn big-btn" id="impsave">Enregistrer</button></div></div></div>
+<div id="rst" class="modal" hidden><div class="sheet"><div class="bar"><h2>Restaurer une sauvegarde</h2><button class="x" id="rstx" aria-label="Fermer">×</button></div>
+ <p id="rsti"></p><div class="chips"><button class="btn" id="rmerge">Ajouter à mes dépenses (sans doublons)</button><button class="btn alt" id="rrepl">Remplacer toutes mes dépenses</button></div>
+ <p class="note">« Ajouter » est le choix sûr : rien n'est supprimé. « Remplacer » efface les dépenses actuelles : sauvegardez d'abord si vous avez un doute.</p></div></div>
 <div id="modal" class="modal" hidden><div class="sheet">
  <div class="bar"><h2 id="mt">Nouvelle facture</h2><button class="x" id="close" aria-label="Fermer">×</button></div>
  <div id="scan" class="scan"><img id="prev" alt="Facture"><div id="stat" class="stat"></div></div>

@@ -35,3 +35,4 @@ input,select{font:inherit;padding:10px;border:1px solid var(--line);border-radiu
 .ir input[type=checkbox]{width:18px;height:18px;margin-top:2px}.ir .f input,.ir .f select{padding:7px;font-size:14px}
 @media(max-width:600px){.ar{grid-template-columns:70px 1fr 84px}.ar .c3{display:none}}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a7f4b;color:#fff;padding:12px 20px;border-radius:10px;z-index:30;font-weight:600}
+.bk{border-left:5px solid var(--ok)}.bk.warn{border-left-color:var(--warn);background:#fff8f0}.bkt{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}.bkd{font-size:18px;font-weight:700}.bk.warn .bkd{color:var(--warn)}#rst{z-index:13}

@@ -4,8 +4,8 @@ const $=s=>document.querySelector(s),eur=n=>(n||0).toLocaleString('fr-FR',{style
 let db,D=[],an=new Date().getFullYear(),filter=null,cur=null,logSel=null,editId=null,worker=null,wlog=()=>{};
 const open=()=>new Promise((r,j)=>{const q=indexedDB.open('compta-locations',1);q.onupgradeneeded=()=>{const d=q.result;['dep','rec'].forEach(s=>d.createObjectStore(s,{keyPath:'id',autoIncrement:true}));d.createObjectStore('prm')};q.onsuccess=()=>{db=q.result;r()};q.onerror=()=>j(q.error)});
 const req=r=>new Promise((ok,ko)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
-const put=(s,v)=>req(db.transaction(s,'readwrite').objectStore(s).put(v)),del=(s,k)=>req(db.transaction(s,'readwrite').objectStore(s).delete(k));
-const load=async()=>{D=(await req(db.transaction('dep').objectStore('dep').getAll())).sort((a,b)=>b.date.localeCompare(a.date));render()};
+const put=(s,v)=>{if(s==='dep')v.maj=Date.now();return req(db.transaction(s,'readwrite').objectStore(s).put(v))},getPrm=k=>req(db.transaction('prm').objectStore('prm').get(k)),setPrm=(k,v)=>req(db.transaction('prm','readwrite').objectStore('prm').put(v,k)),del=(s,k)=>req(db.transaction(s,'readwrite').objectStore(s).delete(k));
+const load=async()=>{D=(await req(db.transaction('dep').objectStore('dep').getAll())).sort((a,b)=>b.date.localeCompare(a.date));render();bkStatus()};
 const sum=a=>a.reduce((s,x)=>s+x.montant,0);
 const fdate=s=>s.split('-').reverse().join('/');
 function bars(el,rows,key){const mx=Math.max(1,...rows.map(r=>r[1]));$(el).innerHTML=rows.map(r=>`<button class="row ${filter&&filter.k===key&&filter.v===r[2]?'on':''}" data-k="${key}" data-v="${r[2]}"><span class="rl">${r[0]}</span><span class="rb"><i style="width:${r[1]/mx*100}%"></i></span><span class="rv">${eur(r[1])}</span></button>`).join('')||'<p class="note">Aucune dépense pour le moment.</p>'}
@@ -90,7 +90,7 @@ async function init(){await open();
  $('#bimp').onclick=()=>{$('#imp').hidden=false;document.body.style.overflow='hidden';$('#impnote').textContent='';const ok=!!window.showDirectoryPicker;$('#pick').hidden=!ok;$('#pickfb').hidden=ok;if(!ok)$('#impnote').textContent='Ce navigateur ne permet pas de parcourir un dossier directement : utilisez le sélecteur ci-dessous.'};
  $('#pick').onclick=pickDir;$('#dirin').onchange=e=>{const fl=[...e.target.files];e.target.value='';startImport(fl)};$('#impx').onclick=()=>{if(imp&&!confirm('Une lecture est en cours. Fermer quand même ?'))return;closeImp()};$('#impsave').onclick=saveQ;
  $('#allog').innerHTML='<option value="">Choisir…</option>'+LOGS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('');$('#allog').onchange=e=>{Q.forEach(q=>{if(q.on)q.log=e.target.value});renderQ()};
- $('#bx').onclick=exportXlsx;$('#bj').onclick=backup;$('#restore').onchange=restore;await load();
+ $('#bx').onclick=exportXlsx;$('#bsave').onclick=doBackup;$('#restore').onchange=restore;$('#rstx').onclick=()=>{$('#rst').hidden=true;pend=null};$('#rmerge').onclick=()=>applyRestore(false);$('#rrepl').onclick=()=>applyRestore(true);await load();
  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}
 function dl(n,b){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()}
 function exportXlsx(){const d=D.filter(x=>x.date.startsWith(String(an))).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>({Date:x.date,Logement:LOGN[x.logement],Fournisseur:x.fournisseur,Objet:x.objet||'',Rubrique:x.categorie,Rubrique_liasse:x.rubrique||'',Montant_TTC:x.montant}));const wb=XLSX.utils.book_new(),n=Math.max(d.length,1)+1;
@@ -98,6 +98,24 @@ function exportXlsx(){const d=D.filter(x=>x.date.startsWith(String(an))).sort((a
  const ws=XLSX.utils.aoa_to_sheet(S.map(r=>r.map(c=>c&&c.f?'':c)));S.forEach((r,i)=>r.forEach((c,j)=>{if(c&&c.f)ws[XLSX.utils.encode_cell({r:i,c:j})]={t:'n',f:c.f}}));ws['!ref']='A1:B'+S.length;ws['!cols']=[{wch:36},{wch:16}];
  XLSX.utils.book_append_sheet(wb,ws,'Synthèse');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d.length?d:[{}]),'Dépenses');XLSX.writeFile(wb,`depenses-locatives-${an}.xlsx`)}
 function b64(buf){let s='';const b=new Uint8Array(buf);for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s)}
-function backup(){dl(`sauvegarde-depenses-${new Date().toISOString().slice(0,10)}.json`,new Blob([JSON.stringify({v:2,dep:D.map(x=>({...x,img:x.img?b64(x.img):null}))})],{type:'application/json'}))}
-async function restore(e){const f=e.target.files[0];if(!f)return;const j=JSON.parse(await f.text());if(!confirm('Ajouter les données de cette sauvegarde ?'))return;for(const x of j.dep){const o={...x};delete o.id;if(o.img){const s=atob(o.img),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);o.img=u.buffer}await put('dep',o)}load()}
+const un64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
+const pad=n=>String(n).padStart(2,'0');
+const fdt=t=>{const d=new Date(t);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} à ${pad(d.getHours())}h${pad(d.getMinutes())}`};
+async function bkStatus(){const m=await getPrm('lastBackup'),el=$('#bk');
+ if(!m){el.classList.add('warn');$('#bkd').textContent='Aucune sauvegarde pour le moment';$('#bkf').textContent=D.length?`${D.length} dépense${D.length>1?'s':''} non sauvegardée${D.length>1?'s':''}. Cliquez sur « Sauvegarder maintenant ».`:'Les données sont stockées uniquement dans ce navigateur.';$('#bkm').textContent='';return}
+ const n=D.filter(x=>(x.maj||0)>m.at).length,old=Date.now()-m.at>30*864e5,warn=n>0||old||D.length<m.count;el.classList.toggle('warn',warn);
+ $('#bkd').textContent='Dernière sauvegarde : '+fdt(m.at);$('#bkf').textContent=`Fichier : ${m.name} (${m.count} dépense${m.count>1?'s':''}${m.where?' · '+m.where:''})`;
+ $('#bkm').textContent=n>0?`${n} dépense${n>1?'s':''} ajoutée${n>1?'s':''} ou modifiée${n>1?'s':''} depuis cette sauvegarde : pensez à sauvegarder à nouveau.`:old?'Cette sauvegarde a plus de 30 jours.':D.length<m.count?'Des dépenses ont été supprimées depuis cette sauvegarde.':'Vos données sont à jour dans cette sauvegarde.'}
+async function doBackup(){const now=new Date(),name=`sauvegarde-depenses-${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}-${pad(now.getHours())}h${pad(now.getMinutes())}.json`;
+ const blob=new Blob([JSON.stringify({v:3,app:'depenses-locatives',exportedAt:now.toISOString(),count:D.length,dep:D.map(x=>({...x,img:x.img?b64(x.img):null}))})],{type:'application/json'});let where='dossier Téléchargements';
+ try{if(window.showDirectoryPicker){let dir=await getPrm('dir');let ok=false;if(dir){try{ok=(await dir.queryPermission({mode:'readwrite'}))==='granted'||(await dir.requestPermission({mode:'readwrite'}))==='granted'}catch(e){}}
+   if(!ok){dir=await showDirectoryPicker({mode:'readwrite',id:'sauvegardes-depenses'});await setPrm('dir',dir)}
+   const fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(blob);await w.close();where='dossier « '+dir.name+' »'}
+  else dl(name,blob)}catch(e){if(e.name==='AbortError')return;dl(name,blob)}
+ await setPrm('lastBackup',{at:now.getTime(),name,count:D.length,where});bkStatus();toast('Sauvegarde enregistrée : '+name)}
+let pend=null;
+async function restore(e){const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j.dep))throw 0;pend=j;$('#rsti').innerHTML=`Fichier <b>${f.name}</b> : ${j.dep.length} dépense${j.dep.length>1?'s':''}${j.exportedAt?', sauvegardées le '+fdt(Date.parse(j.exportedAt)):''}.`;$('#rst').hidden=false}catch(x){toast('Ce fichier n\'est pas une sauvegarde valide.')}}
+const same=(a,b)=>(a.src&&a.src===b.src)||(a.date===b.date&&Math.abs(a.montant-b.montant)<.005&&strip(a.fournisseur)===strip(b.fournisseur));
+async function applyRestore(replace){if(!pend)return;if(replace)for(const x of D)await del('dep',x.id);let cur2=replace?[]:D.slice(),n=0;for(const x of pend.dep){const o={...x};delete o.id;if(o.img)o.img=un64(o.img);if(cur2.some(y=>same(y,o)))continue;await put('dep',o);cur2.push(o);n++}
+ const sk=pend.dep.length-n;pend=null;$('#rst').hidden=true;await load();toast(`${n} dépense${n>1?'s':''} restaurée${n>1?'s':''}${sk&&!replace?` (${sk} déjà présente${sk>1?'s':''})`:''}.`)}
 init();
