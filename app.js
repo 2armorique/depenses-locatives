@@ -114,7 +114,7 @@ async function enableAuto(){try{let dir=await dirOk(true);if(!dir){dir=await sho
 async function stopAuto(){await setPrm('auto',false);bkStatus();toast('Sauvegarde automatique désactivée.')}
 async function bkStatus(){const m=await getPrm('lastBackup'),el=$('#bk'),auto=!!await getPrm('auto'),can=!!window.showDirectoryPicker,perm=auto?!!await dirOk(false):false,ba=$('#bauto');
  ba.hidden=!can||(auto&&perm);ba.textContent=auto?'Réactiver la sauvegarde automatique':'Activer la sauvegarde automatique';$('#bstop').hidden=!auto;
- const as=!can?'Sauvegarde automatique disponible sur Chrome ou Edge (ordinateur).':auto?(perm?'Sauvegarde automatique activée : chaque modification est enregistrée dans le dossier choisi (JSON + Excel).':'Sauvegarde automatique en pause : cliquez sur « Réactiver » pour autoriser de nouveau l\'accès au dossier.'):'';
+ const as=!can?'Sur téléphone : « Sauvegarder maintenant » ouvre le menu Partager, choisissez OneDrive. La sauvegarde automatique est réservée à Chrome ou Edge sur ordinateur.':auto?(perm?'Sauvegarde automatique activée : chaque modification est enregistrée dans le dossier choisi (JSON + Excel).':'Sauvegarde automatique en pause : cliquez sur « Réactiver » pour autoriser de nouveau l\'accès au dossier.'):'';
  if(!m){el.classList.add('warn');$('#bkd').textContent='Aucune sauvegarde pour le moment';$('#bkf').textContent=D.length?`${D.length} dépense${D.length>1?'s':''} non sauvegardée${D.length>1?'s':''}.`:'Les données sont stockées uniquement dans ce navigateur.';$('#bkm').textContent=as;return}
  const n=D.filter(x=>(x.maj||0)>m.at).length,old=Date.now()-m.at>30*864e5&&!(auto&&perm),warn=n>0||old||D.length<m.count||(auto&&!perm);el.classList.toggle('warn',warn);
  $('#bkd').textContent='Dernière sauvegarde : '+fdt(m.at);$('#bkf').textContent=`Fichier : ${m.name} (${m.count} dépense${m.count>1?'s':''}${m.where?' · '+m.where:''})`;
@@ -125,7 +125,7 @@ async function doBackup(){const now=new Date(),name=`sauvegarde-depenses-${now.g
  try{if(window.showDirectoryPicker){let dir=await getPrm('dir');let ok=false;if(dir){try{ok=(await dir.queryPermission({mode:'readwrite'}))==='granted'||(await dir.requestPermission({mode:'readwrite'}))==='granted'}catch(e){}}
    if(!ok){dir=await showDirectoryPicker({mode:'readwrite',id:'sauvegardes-depenses'});await setPrm('dir',dir)}
    const fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(blob);await w.close();where='dossier « '+dir.name+' »'}
-  else dl(name,blob)}catch(e){if(e.name==='AbortError')return;dl(name,blob)}
+  else{const file=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});where='menu Partager du téléphone'}else dl(name,blob)}}catch(e){if(e.name==='AbortError')return;dl(name,blob)}
  await setPrm('lastBackup',{at:now.getTime(),name,count:D.length,where});bkStatus();toast('Sauvegarde enregistrée : '+name)}
 let pend=null;
 async function restore(e){const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j.dep))throw 0;pend=j;$('#rsti').innerHTML=`Fichier <b>${f.name}</b> : ${j.dep.length} dépense${j.dep.length>1?'s':''}${j.exportedAt?', sauvegardées le '+fdt(Date.parse(j.exportedAt)):''}.`;$('#rst').hidden=false}catch(x){toast('Ce fichier n\'est pas une sauvegarde valide.')}}
