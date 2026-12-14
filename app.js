@@ -34,7 +34,7 @@ function fill(a){const f=$('#form');f.date.value=a.date||new Date().toISOString(
  ['date','montant','fournisseur','objet'].forEach(k=>f[k].classList.toggle('auto',!!a[k]))}
 function hint(){const c=CATS.find(x=>x[0]===$('#cat').value);$('#catHint').textContent=c?`Rubrique de la liasse : ${c[1]}.`:''}
 function setLog(l){logSel=l;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.l===l))}
-function openModal(){editId=null;$('#mt').textContent='Nouvelle facture';$('#del').hidden=true;setLog(null);cur=null;$('#err').textContent='';$('#form').reset();$('#prev').removeAttribute('src');$('#scan').hidden=false;$('#stat').textContent='';$('#modal').hidden=false;document.body.style.overflow='hidden'}
+function openModal(){$('#vbox').hidden=true;editId=null;$('#mt').textContent='Nouvelle facture';$('#del').hidden=true;setLog(null);cur=null;$('#err').textContent='';$('#form').reset();$('#prev').removeAttribute('src');$('#scan').hidden=false;$('#stat').textContent='';$('#modal').hidden=false;document.body.style.overflow='hidden'}
 function closeModal(){$('#modal').hidden=true;document.body.style.overflow=($('#allm').hidden&&$('#imp').hidden)?'':'hidden'}
 function editDep(id){const x=D.find(v=>v.id===id);if(!x)return;openModal();editId=id;cur={};$('#mt').textContent='Modifier la dépense';$('#del').hidden=false;const f=$('#form');f.date.value=x.date;f.montant.value=x.montant;f.fournisseur.value=x.fournisseur;f.objet.value=x.objet||'';$('#cat').value=x.categorie;hint();setLog(x.logement);
  if(x.img){$('#prev').src=URL.createObjectURL(new Blob([x.img],{type:x.mime}));$('#stat').className='stat';$('#stat').textContent=x.src?'Facture importée : '+x.src.split('|')[0]:'Facture enregistrée.'}else $('#scan').hidden=true}
@@ -79,7 +79,7 @@ async function init(){await open();
  document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{setLog(c.dataset.l);$('#err').textContent=''});
  const y=new Date().getFullYear();$('#annee').innerHTML=[y,y-1,y-2].map(v=>`<option>${v}</option>`).join('');$('#annee').onchange=e=>{an=+e.target.value;filter=null;render()};
  ['#f1','#f2'].forEach(s=>$(s).onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)scanFile(f)});
- $('#manuel').onclick=()=>{openModal();$('#scan').hidden=true;cur={};fill({})};
+ $('#manuel').onclick=()=>{openModal();$('#scan').hidden=true;cur={};fill({});$('#vbox').hidden=!SR;$('#vtxt').textContent=''};$('#vbtn').onclick=dicter;
  $('#close').onclick=closeModal;$('#reset').onclick=()=>{filter=null;render()};
  $('#form').onsubmit=async e=>{e.preventDefault();const f=e.target;if(!logSel){$('#err').textContent='Choisissez le logement concerné.';return}if(!f.categorie.value){$('#err').textContent='Choisissez une rubrique.';return}
   const c=CATS.find(x=>x[0]===f.categorie.value);const o={date:f.date.value,montant:+f.montant.value,fournisseur:f.fournisseur.value.trim(),objet:f.objet.value.trim(),categorie:f.categorie.value,rubrique:c[1],logement:logSel};
@@ -133,3 +133,25 @@ const same=(a,b)=>(a.src&&a.src===b.src)||(a.date===b.date&&Math.abs(a.montant-b
 async function applyRestore(replace){if(!pend)return;if(replace)for(const x of D)await del('dep',x.id);let cur2=replace?[]:D.slice(),n=0;for(const x of pend.dep){const o={...x};delete o.id;if(o.img)o.img=un64(o.img);if(cur2.some(y=>same(y,o)))continue;await put('dep',o);cur2.push(o);n++}
  const sk=pend.dep.length-n;pend=null;$('#rst').hidden=true;await load();toast(`${n} dépense${n>1?'s':''} restaurée${n>1?'s':''}${sk&&!replace?` (${sk} déjà présente${sk>1?'s':''})`:''}.`)}
 init();
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const MOISV=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
+function voice(t){const s=strip(t).replace(/[.,;]/g,m=>m===','?',':' ');const o={};const today=new Date(),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+ let m=s.match(/\b(1er|premier|\d{1,2})\s+(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)(?:\s+(\d{4}))?/);
+ if(m){const j=parseInt(m[1],10)||1;o.date=`${m[3]||today.getFullYear()}-${pad(MOISV.indexOf(m[2])+1)}-${pad(j)}`}
+ else if(/\bhier\b/.test(s)){const d=new Date();d.setDate(d.getDate()-1);o.date=iso(d)}else if(/aujourd/.test(s))o.date=iso(today);
+ const s2=s.replace(m?m[0]:'#','');
+ let a=s2.match(/(\d+(?:[.,]\d+)?)\s*(?:€|euros?)\s*(\d{1,2})?\b/)||s2.match(/(\d+(?:[.,]\d+)?)\s*(?:€|euros?)?/);
+ if(a){let v=parseFloat(a[1].replace(',','.'));if(a[2]&&!/[.,]/.test(a[1]))v+=parseInt(a[2],10)/(a[2].length===1?10:100);o.montant=Math.round(v*100)/100}
+ const raw=t.replace(/\s+/g,' ');let f=raw.match(/(?:chez|fournisseur|magasin)\s+(.+?)(?=\s*(?:,|;|\.\s|\bpour\b|\ble\b|\bdu\b|\bhier\b|\baujourd|\bmontant\b|\bobjet\b|\blogement\b|\d)|$)/i);if(f)o.fournisseur=f[1].trim().replace(/^./,c=>c.toUpperCase());
+ let ob=raw.match(/(?:objet|pour(?! le (?:studio|logement|premier|deuxi)))\s+(.+?)(?=\s*(?:,|;|\bpour le\b|\bchez\b|\blogement\b|\bdans le\b|\ble studio\b|\bstudio\b|\bpremier\b|\bdeuxi|\bimmeuble\b|\d)|$)/i);if(ob)o.objet=ob[1].trim();
+ const c=classify(t,o.fournisseur||'');if(c.index!=null&&c.score>0)o.cat=c.index;
+ if(/studio|rez.de.chaussee|\brdc\b/.test(s))o.log='rdc';else if(/(1er|premier).{0,12}gauche/.test(s))o.log='e1g';else if(/(1er|premier).{0,12}droit/.test(s))o.log='e1d';else if(/(2e|2eme|deuxieme|second).{0,8}etage/.test(s))o.log='e2';else if(/immeuble|plusieurs|tous les logements/.test(s))o.log='commun';
+ return o}
+function applyVoice(o){const f=$('#form');if(o.date)f.date.value=o.date;if(o.montant!=null)f.montant.value=o.montant;if(o.fournisseur)f.fournisseur.value=o.fournisseur;if(o.objet)f.objet.value=o.objet;if(o.cat!=null){$('#cat').value=CATS[o.cat][0];hint()}if(o.log)setLog(o.log);['date','montant','fournisseur','objet'].forEach(k=>f[k].classList.toggle('auto',!!o[k]))}
+let rec=null;
+function dicter(){if(rec){rec.stop();return}rec=new SR();rec.lang='fr-FR';rec.interimResults=true;rec.continuous=false;const b=$('#vbtn');b.textContent='⏹ Arrêter';b.classList.add('rec');let fin='';
+ rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript+' ';fin=t.trim();$('#vtxt').textContent='« '+fin+' »'};
+ rec.onerror=e=>{$('#vtxt').textContent=e.error==='not-allowed'?'Micro refusé : autorisez le micro pour ce site.':'La dictée a échoué ('+e.error+'). Réessayez.'};
+ rec.onend=()=>{rec=null;b.textContent='🎤 Dicter la facture';b.classList.remove('rec');if(fin){applyVoice(voice(fin));$('#vtxt').textContent='« '+fin+' » — vérifiez les champs ci-dessous.'}};
+ try{rec.start()}catch(e){rec=null;b.textContent='🎤 Dicter la facture'}}

@@ -34,6 +34,7 @@
 <div id="modal" class="modal" hidden><div class="sheet">
  <div class="bar"><h2 id="mt">Nouvelle facture</h2><button class="x" id="close" aria-label="Fermer">×</button></div>
  <div id="scan" class="scan"><img id="prev" alt="Facture"><div id="stat" class="stat"></div></div>
+ <div id="vbox" class="vbox" hidden><button type="button" class="btn alt" id="vbtn">🎤 Dicter la facture</button><p class="note">Dites par exemple : « chez Leroy Merlin, le 8 décembre, 14 euros 48, pour des ampoules, studio rez-de-chaussée ». Les champs se remplissent, vous vérifiez puis enregistrez.</p><div id="vtxt" class="note"></div></div>
  <form id="form">
   <div class="g2"><label>Date<input type="date" name="date" required></label><label>Montant TTC (€)<input type="number" step="0.01" min="0" name="montant" required></label></div>
   <label>Fournisseur<input name="fournisseur" required></label>
