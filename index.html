@@ -1,0 +1,32 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mes dépenses locatives</title><meta name="theme-color" content="#1d4e89"><link rel="stylesheet" href="style.css"></head><body>
+<header><div class="w"><strong class="logo">Mes dépenses locatives</strong><select id="annee" aria-label="Année"></select></div></header>
+<main class="w">
+ <section class="hero card"><div><span class="lbl">Total des dépenses <b id="ya"></b></span><div class="big" id="total">0 €</div><div class="sub" id="sub"></div></div>
+  <div class="acts"><label class="btn big-btn">📷 Ajouter une facture<input type="file" id="f1" accept="image/*,application/pdf" capture="environment" hidden></label>
+  <label class="btn alt">Choisir un fichier<input type="file" id="f2" accept="image/*,application/pdf" hidden></label>
+  <button class="lnk" id="manuel">Saisir sans scanner</button></div></section>
+ <section class="card"><h2>Par logement</h2><div id="blog"></div></section>
+ <section class="card"><h2>Par rubrique fiscale</h2><div id="bcat"></div></section>
+ <section class="card"><div class="bar"><h2 id="ltitle">Dernières dépenses</h2><button class="lnk" id="reset" hidden>Tout afficher</button></div><div id="liste"></div></section>
+ <section class="card"><h2>Exporter</h2><p class="note">Données stockées dans ce navigateur uniquement. Exportez régulièrement.</p>
+  <button class="btn alt" id="bx">Excel de l'année</button> <button class="btn alt" id="bj">Sauvegarde complète</button> <label class="btn alt">Restaurer<input type="file" id="restore" accept=".json" hidden></label></section>
+</main>
+<footer class="w note">Aide à la tenue de comptabilité, sans valeur de conseil fiscal. Les rubriques proposées sont des suggestions à valider avec votre comptable.</footer>
+<div id="modal" class="modal" hidden><div class="sheet">
+ <div class="bar"><h2>Nouvelle facture</h2><button class="x" id="close" aria-label="Fermer">×</button></div>
+ <div id="scan" class="scan"><img id="prev" alt="Facture"><div id="stat" class="stat"></div></div>
+ <form id="form">
+  <div class="g2"><label>Date<input type="date" name="date" required></label><label>Montant TTC (€)<input type="number" step="0.01" min="0" name="montant" required></label></div>
+  <label>Fournisseur<input name="fournisseur" required></label>
+  <label>Objet de la dépense<input name="objet" placeholder="Ex. ampoules, linge, plomberie"></label>
+  <label>Rubrique fiscale (proposée)<select name="categorie" id="cat"></select></label>
+  <p class="hint" id="catHint"></p>
+  <div class="q">Quel logement est concerné ?</div><div class="chips" id="chips"></div>
+  <div id="err" class="err"></div>
+  <button class="btn big-btn" id="save">Enregistrer</button>
+ </form></div></div>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="parse.js"></script><script src="app.js"></script></body></html>
