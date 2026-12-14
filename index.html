@@ -1,6 +1,6 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mes dépenses locatives</title><meta name="theme-color" content="#1d4e89"><link rel="stylesheet" href="style.css"></head><body>
-<header><div class="w"><strong class="logo">Mes dépenses locatives</strong><select id="annee" aria-label="Année"></select></div></header>
+<header><div class="w"><strong class="logo">Mes dépenses locatives</strong><div class="hd" aria-live="polite"><b id="hdt">0 €</b><span id="hdn"></span></div><select id="annee" aria-label="Année"></select></div></header>
 <main class="w">
  <section class="hero card"><div><span class="lbl">Total des dépenses <b id="ya"></b></span><div class="big" id="total">0 €</div><div class="sub" id="sub"></div></div>
   <div class="acts"><label class="btn big-btn">📷 Ajouter une facture<input type="file" id="f1" accept="image/*,application/pdf" capture="environment" hidden></label>
@@ -8,7 +8,7 @@
   <button class="btn alt" id="bimp">📁 Importer un dossier de factures</button>
   <button class="lnk" id="manuel">Saisir sans scanner</button></div></section>
  <section class="card bk" id="bk"><div class="bkt"><div><div class="lbl">Sauvegarde de vos dépenses</div><div id="bkd" class="bkd"></div><div id="bkf" class="note"></div></div>
-  <div class="acts"><button class="btn" id="bsave">Sauvegarder maintenant</button><label class="btn alt">Restaurer<input type="file" id="restore" accept=".json" hidden></label></div></div><div id="bkm" class="note"></div></section>
+  <div class="acts"><button class="btn" id="bsave">Sauvegarder maintenant</button><button class="btn alt" id="bauto" hidden>Activer la sauvegarde automatique</button><label class="btn alt">Restaurer<input type="file" id="restore" accept=".json" hidden></label></div></div><div id="bkm" class="note"></div><button class="lnk" id="bstop" hidden>Désactiver la sauvegarde automatique</button></section>
  <section class="card"><h2>Par logement</h2><div id="blog"></div></section>
  <section class="card"><h2>Par rubrique fiscale</h2><div id="bcat"></div></section>
  <section class="card"><div class="bar"><h2 id="ltitle">Dernières dépenses</h2><span><button class="lnk" id="reset" hidden>Tout afficher</button><button class="btn alt sm" id="ball">Tout voir et modifier</button></span></div><div id="liste"></div></section>
