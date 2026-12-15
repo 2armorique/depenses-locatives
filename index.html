@@ -15,7 +15,7 @@
  <section class="card"><h2>Exporter</h2><p class="note">Données stockées dans ce navigateur uniquement. Exportez régulièrement.</p>
   <button class="btn alt" id="bx">Excel de l'année</button></section>
 </main>
-<footer class="w note">Aide à la tenue de comptabilité, sans valeur de conseil fiscal. Les rubriques proposées sont des suggestions à valider avec votre comptable.</footer>
+<footer class="w note"><div id="ver" class="ver"></div><div id="upd" class="upd" hidden>Une version plus récente est disponible. <button class="btn sm" id="updb">Mettre à jour</button></div>Aide à la tenue de comptabilité, sans valeur de conseil fiscal. Les rubriques proposées sont des suggestions à valider avec votre comptable.</footer>
 <div id="allm" class="modal" hidden><div class="sheet wide">
  <div class="bar"><h2 id="allt">Toutes les dépenses</h2><button class="x" id="allx" aria-label="Fermer">×</button></div>
  <div class="tools"><input id="q" placeholder="Rechercher (fournisseur, objet, rubrique…)"><select id="ord"><option value="desc">Plus récentes d'abord</option><option value="asc">Plus anciennes d'abord</option></select><select id="fl"></select></div>
@@ -48,4 +48,4 @@
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="parse.js"></script><script src="app.js"></script></body></html>
+<script src="version.js"></script><script src="parse.js"></script><script src="app.js"></script></body></html>

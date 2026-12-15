@@ -155,3 +155,9 @@ function dicter(){if(rec){rec.stop();return}rec=new SR();rec.lang='fr-FR';rec.in
  rec.onerror=e=>{$('#vtxt').textContent=e.error==='not-allowed'?'Micro refusé : autorisez le micro pour ce site.':'La dictée a échoué ('+e.error+'). Réessayez.'};
  rec.onend=()=>{rec=null;b.textContent='🎤 Dicter la facture';b.classList.remove('rec');if(fin){applyVoice(voice(fin));$('#vtxt').textContent='« '+fin+' » — vérifiez les champs ci-dessous.'}};
  try{rec.start()}catch(e){rec=null;b.textContent='🎤 Dicter la facture'}}
+
+const fv=t=>{const d=new Date(t);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} à ${pad(d.getHours())}h${pad(d.getMinutes())}`};
+async function verCheck(){const el=$('#ver');if(!window.BUILD){el.textContent='Version inconnue';return}el.textContent='Version publiée le '+fv(window.BUILD);
+ try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.build&&new Date(j.build)>new Date(window.BUILD)){$('#upd').hidden=false;el.textContent+=' (obsolète : dernière version publiée le '+fv(j.build)+')'}else el.textContent+=' · à jour'}catch(e){el.textContent+=' · vérification impossible (hors ligne)'}}
+async function majApp(){$('#updb').textContent='Mise à jour…';try{for(const f of ['','index.html','style.css','version.js','parse.js','app.js'])await fetch(f||location.pathname,{cache:'reload'})}catch(e){}location.reload()}
+document.addEventListener('DOMContentLoaded',()=>{$('#updb').onclick=majApp});verCheck();
