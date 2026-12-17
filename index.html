@@ -1,17 +1,21 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mes dépenses locatives</title><meta name="theme-color" content="#1d4e89"><link rel="stylesheet" href="style.css"></head><body>
-<header class="top"><nav class="w tabs" id="tabs" hidden><button class="tab" data-tab="rev">Dépenses</button><button class="tab" data-tab="ges">Gestion de l'immeuble</button></nav></header>
+<header class="top"><div class="w simplehead" id="htitle" hidden>Mes factures</div><nav class="w tabs" id="tabs" hidden><button class="tab" data-tab="rev">Dépenses</button><button class="tab" data-tab="ges">Gestion de l'immeuble</button></nav></header>
 <section id="auth" class="w" hidden></section>
 <main class="w" id="app" hidden><div id="home" class="card home"><h1>Mes dépenses locatives</h1><p class="lead">Un seul endroit, partagé et sécurisé, pour suivre et gérer vos locations meublées de Saint-Renan, et les prochains biens.</p>
 <div class="hgrid"><div><h3>Dépenses</h3><ul><li>Photographier ou importer une facture : lecture automatique</li><li>Classement par rubrique fiscale et par logement</li><li>Totaux de l'année et export Excel pour la déclaration</li></ul></div>
 <div><h3>Gestion de l'immeuble</h3><ul><li>Immeubles et logements, en nombre illimité</li><li>Annuaire des intervenants : un appel ou un e-mail en un clic</li><li>Taxes, échéances et justificatifs</li><li>Rubriques à votre mesure et guide de reprise</li></ul></div></div>
 <p class="note">Accès réservé aux personnes invitées. Choisissez un onglet ci-dessus pour commencer.</p></div>
+<div id="simple" hidden><div class="card"><h2 id="shello">Bonjour</h2><p class="note">Photographiez la facture que vous avez payée : elle est envoyée automatiquement.</p>
+<div class="acts"><label class="btn big-btn sbig">📷 Photographier une facture<input type="file" id="sf1" accept="image/*" capture="environment" hidden></label><button class="btn alt sbig" id="sman">✍️ Saisir ou dicter</button></div></div>
+<div class="card"><div class="bar"><h2>Mes factures</h2></div><div class="sub" id="ssum"></div><div id="slist"></div></div></div>
 <div id="tab-rev" hidden>
  <section class="hero card"><div><span class="lbl">Total des dépenses <b id="ya"></b></span><select id="annee" aria-label="Année" style="width:auto;margin-left:8px"></select><div class="big" id="total">0 €</div><div class="sub" id="sub"></div></div>
   <div class="acts"><label class="btn big-btn">📷 Ajouter une facture<input type="file" id="f1" accept="image/*,application/pdf" capture="environment" hidden></label>
   <label class="btn alt">Choisir un fichier<input type="file" id="f2" accept="image/*,application/pdf" hidden></label>
   <button class="btn alt" id="bimp">📁 Importer un dossier de factures</button>
   <button class="lnk" id="manuel">Saisir sans scanner</button></div></section>
+ <section class="card" id="rbs" hidden></section>
  <section class="card"><h2>Par logement</h2><div id="blog"></div></section>
  <section class="card"><h2>Par rubrique fiscale</h2><div id="bcat"></div></section>
  <section class="card"><div class="bar"><h2 id="ltitle">Dernières dépenses</h2><span><button class="lnk" id="reset" hidden>Tout afficher</button><button class="btn alt sm" id="ball">Tout voir et modifier</button></span></div><div id="liste"></div></section>
@@ -41,9 +45,10 @@
   <div class="g2"><label>Date<input type="date" name="date" required></label><label>Montant TTC (€)<input type="number" step="0.01" min="0" name="montant" required></label></div>
   <label>Fournisseur<input name="fournisseur" required></label>
   <label>Objet de la dépense<input name="objet" placeholder="Ex. ampoules, linge, plomberie"></label>
-  <label>Rubrique fiscale (proposée)<select name="categorie" id="cat"></select></label>
+  <label id="catL">Rubrique fiscale (proposée)<select name="categorie" id="cat"></select></label>
   <p class="hint" id="catHint"></p>
-  <div class="q">Quel logement est concerné ?</div><div class="chips" id="chips"></div>
+  <label id="stL">Statut de la facture<select name="statut" id="stsel"><option value="a_rembourser">À rembourser</option><option value="rembourse">Remboursée</option><option value="refuse">Refusée</option></select></label>
+  <div class="q" id="logQ">Quel logement est concerné ?</div><div class="chips" id="chips"></div>
   <div id="err" class="err"></div>
   <button class="btn big-btn" id="save">Enregistrer</button> <button type="button" class="lnk dang" id="del" hidden>Supprimer cette dépense</button>
  </form></div></div>

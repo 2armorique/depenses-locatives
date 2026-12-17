@@ -59,3 +59,8 @@ header.top .w{display:block;min-height:0}
 .tabs .tab.on{background:var(--bg);color:var(--pri);box-shadow:0 -3px 0 #f2b84b inset}
 .home h1{margin:0 0 6px;color:var(--pri);font-size:26px}.home .lead{font-size:17px;margin:0 0 14px}.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:12px}.hgrid>div{background:#f3f6f9;border-radius:12px;padding:12px 14px}.hgrid h3{margin:0 0 6px;font-size:16px;color:var(--pri)}.hgrid ul{margin:0;padding-left:18px;font-size:14px}
 header.top nav.tabs{display:flex;max-width:760px;margin:0 auto}.tabs .tab{border:0!important;transition:none}.tabs .tab.on{background:#f3f6f9!important}
+
+.simplehead{color:#fff;font-weight:700;font-size:20px;padding:16px 16px 14px}
+body.simple .sbig{width:100%;font-size:19px;padding:18px 22px}
+.chks{display:flex;flex-direction:column;gap:6px}
+body.ro #gpanel [data-a],body.ro #subnav [data-s=new]{display:none}
