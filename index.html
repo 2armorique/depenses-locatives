@@ -1,19 +1,21 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mes dépenses locatives</title><meta name="theme-color" content="#1d4e89"><link rel="stylesheet" href="style.css"></head><body>
-<header><div class="w"><strong class="logo">Mes dépenses locatives</strong><div class="hd" aria-live="polite"><b id="hdt">0 €</b><span id="hdn"></span></div><select id="annee" aria-label="Année"></select></div></header>
-<main class="w">
+<header><div class="w"><strong class="logo">Mes dépenses locatives</strong><div class="hd" aria-live="polite"><b id="hdt">0 €</b><span id="hdn"></span></div><select id="annee" aria-label="Année"></select><button class="lnk" id="logout" title="Se déconnecter">Quitter</button></div>
+<nav class="w tabs"><button class="tab on" data-tab="rev">Revenus</button><button class="tab" data-tab="ges">Gestion de l'immeuble</button></nav></header>
+<section id="auth" class="w" hidden></section>
+<main class="w" id="app" hidden><div id="tab-rev">
  <section class="hero card"><div><span class="lbl">Total des dépenses <b id="ya"></b></span><div class="big" id="total">0 €</div><div class="sub" id="sub"></div></div>
   <div class="acts"><label class="btn big-btn">📷 Ajouter une facture<input type="file" id="f1" accept="image/*,application/pdf" capture="environment" hidden></label>
   <label class="btn alt">Choisir un fichier<input type="file" id="f2" accept="image/*,application/pdf" hidden></label>
   <button class="btn alt" id="bimp">📁 Importer un dossier de factures</button>
   <button class="lnk" id="manuel">Saisir sans scanner</button></div></section>
- <section class="card bk" id="bk"><div class="bkt"><div><div class="lbl">Sauvegarde de vos dépenses</div><div id="bkd" class="bkd"></div><div id="bkf" class="note"></div></div>
-  <div class="acts"><button class="btn" id="bsave">Sauvegarder maintenant</button><button class="btn alt" id="bauto" hidden>Activer la sauvegarde automatique</button><label class="btn alt">Restaurer<input type="file" id="restore" accept=".json" hidden></label></div></div><div id="bkm" class="note"></div><button class="lnk" id="bstop" hidden>Désactiver la sauvegarde automatique</button></section>
  <section class="card"><h2>Par logement</h2><div id="blog"></div></section>
  <section class="card"><h2>Par rubrique fiscale</h2><div id="bcat"></div></section>
  <section class="card"><div class="bar"><h2 id="ltitle">Dernières dépenses</h2><span><button class="lnk" id="reset" hidden>Tout afficher</button><button class="btn alt sm" id="ball">Tout voir et modifier</button></span></div><div id="liste"></div></section>
- <section class="card"><h2>Exporter</h2><p class="note">Données stockées dans ce navigateur uniquement. Exportez régulièrement.</p>
+ <section class="card"><h2>Exporter</h2><p class="note">Les données sont enregistrées en ligne et partagées avec les personnes invitées.</p>
   <button class="btn alt" id="bx">Excel de l'année</button></section>
+</div>
+<div id="tab-ges" hidden><div class="card" id="mig" hidden></div><div class="subnav" id="subnav"></div><div id="gpanel"></div></div>
 </main>
 <footer class="w note"><div id="ver" class="ver"></div><div id="upd" class="upd" hidden>Une version plus récente est disponible. <button class="btn sm" id="updb">Mettre à jour</button></div>Aide à la tenue de comptabilité, sans valeur de conseil fiscal. Les rubriques proposées sont des suggestions à valider avec votre comptable.</footer>
 <div id="allm" class="modal" hidden><div class="sheet wide">
@@ -22,15 +24,12 @@
  <p class="note">Touchez une ligne pour modifier ou supprimer la dépense.</p><div id="allist"></div></div></div>
 <div id="imp" class="modal" hidden><div class="sheet wide">
  <div class="bar"><h2>Importer un dossier de factures</h2><button class="x" id="impx" aria-label="Fermer">×</button></div>
- <div id="imp0"><p>Choisissez le dossier de votre ordinateur qui contient vos factures (les sous-dossiers sont inclus). Les images (JPG, PNG) et les PDF sont lus automatiquement. Vous vérifiez ensuite chaque ligne avant l'enregistrement. Vos fichiers ne quittent pas votre ordinateur.</p>
+ <div id="imp0"><p>Choisissez le dossier de votre ordinateur qui contient vos factures (les sous-dossiers sont inclus). Les images (JPG, PNG) et les PDF sont lus automatiquement. Vous vérifiez ensuite chaque ligne avant l'enregistrement. Les factures lues sont ensuite enregistrées en ligne.</p>
  <button class="btn big-btn" id="pick">Choisir le dossier</button> <label class="lnk" id="pickfb" hidden>Choisir le dossier<input type="file" id="dirin" webkitdirectory multiple hidden></label>
  <p class="note" id="impnote"></p></div>
  <div id="imp1" hidden><div class="stat" id="impst"></div><div class="meter"><i id="impbar"></i></div>
   <div class="tools"><label class="inl">Logement pour toutes les lignes cochées <select id="allog"></select></label></div>
   <div id="implist"></div><div class="err" id="imperr"></div><button class="btn big-btn" id="impsave">Enregistrer</button></div></div></div>
-<div id="rst" class="modal" hidden><div class="sheet"><div class="bar"><h2>Restaurer une sauvegarde</h2><button class="x" id="rstx" aria-label="Fermer">×</button></div>
- <p id="rsti"></p><div class="chips"><button class="btn" id="rmerge">Ajouter à mes dépenses (sans doublons)</button><button class="btn alt" id="rrepl">Remplacer toutes mes dépenses</button></div>
- <p class="note">« Ajouter » est le choix sûr : rien n'est supprimé. « Remplacer » efface les dépenses actuelles : sauvegardez d'abord si vous avez un doute.</p></div></div>
 <div id="modal" class="modal" hidden><div class="sheet">
  <div class="bar"><h2 id="mt">Nouvelle facture</h2><button class="x" id="close" aria-label="Fermer">×</button></div>
  <div id="scan" class="scan"><img id="prev" alt="Facture"><div id="stat" class="stat"></div></div>
@@ -45,6 +44,8 @@
   <div id="err" class="err"></div>
   <button class="btn big-btn" id="save">Enregistrer</button> <button type="button" class="lnk dang" id="del" hidden>Supprimer cette dépense</button>
  </form></div></div>
+<div id="gf" class="modal" hidden><div class="sheet"><div class="bar"><h2 id="gft"></h2><button class="x" id="gfx" aria-label="Fermer">×</button></div><form id="gform"></form></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>

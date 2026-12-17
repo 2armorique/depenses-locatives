@@ -1,11 +1,8 @@
 # Mes dépenses locatives
 
-Application web pour enregistrer les factures et tickets de caisse des locations meublées (LMNP ou LMP au régime réel).
+Application web partagée pour gérer les locations meublées (déclaration des revenus et gestion de l'immeuble).
 
-1. Photographier ou choisir une facture : lecture automatique (OCR) de la date, du montant, du fournisseur et de l'objet.
-2. Proposition de la rubrique fiscale (liasse 2031/2033), modifiable.
-3. Choix du logement concerné.
-4. Suivi des totaux par logement et par rubrique, export Excel avec formules.
+- Onglet Revenus : factures et tickets (lecture automatique, rubriques fiscales 2031/2033), totaux par logement et par rubrique, export Excel.
+- Onglet Gestion de l'immeuble : biens (immeubles et logements individuels), intervenants, taxes, rubriques personnalisées, guide de reprise, équipe.
 
-Les factures et les données restent dans le navigateur de l'utilisateur (IndexedDB). Ce dépôt ne contient aucune donnée personnelle.
-Les rubriques sont des suggestions à valider avec un comptable.
+Les données sont dans une base Supabase (comptes sur invitation, accès limité par la liste des membres). Le dépôt ne contient aucune donnée personnelle ; la clé publique de l'application est faite pour être visible.
