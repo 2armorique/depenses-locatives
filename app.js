@@ -24,7 +24,7 @@ async function loadBiens(){BIENS=must(await sb.from('biens').select('*').order('
  document.querySelectorAll('#chips .chip').forEach(c=>c.onclick=()=>{setLog(c.dataset.l);$('#err').textContent=''});
  $('#allog').innerHTML='<option value="">Choisir…</option>'+LOGS.map(l=>`<option value="${l[0]}">${esc(l[1])}</option>`).join('')}
 // ---- connexion
-function showAuth(html){$('#auth').hidden=false;$('#app').hidden=true;document.querySelector('.tabs').hidden=true;$('#logout').hidden=true;$('#auth').innerHTML=`<div class="card auth">${html}</div>`}
+function showAuth(html){$('#auth').hidden=false;$('#app').hidden=true;$('#tabs').hidden=true;$('#auth').innerHTML=`<div class="card auth">${html}</div>`}
 function authForm(msg){showAuth(`<h2>Mes dépenses locatives</h2><p class="note">Accès réservé aux personnes invitées.</p><form id="af"><label>Adresse e-mail<input type="email" name="e" required autocomplete="username"></label><label>Mot de passe<input type="password" name="p" minlength="6" required autocomplete="current-password"></label><div class="err" id="aerr">${msg||''}</div><button class="btn big-btn" name="in">Se connecter</button><button type="button" class="btn alt" id="asu">Créer mon compte (première connexion)</button><button type="button" class="lnk" id="afg">Mot de passe oublié</button></form>`);
  const f=$('#af'),err=m=>$('#aerr').textContent=m;
  f.onsubmit=async e=>{e.preventDefault();const r=await sb.auth.signInWithPassword({email:f.e.value.trim(),password:f.p.value});if(r.error)err(r.error.message.includes('Invalid')?'E-mail ou mot de passe incorrect.':r.error.message.includes('not confirmed')?'Adresse non confirmée : cliquez sur le lien reçu par e-mail.':r.error.message);else start()};
@@ -34,10 +34,11 @@ function newPwd(){showAuth(`<h2>Nouveau mot de passe</h2><form id="af"><label>No
 async function start(){const {data:{session}}=await sb.auth.getSession();if(!session){authForm();return}
  const m=await sb.from('membres').select('*');const mine=(m.data||[]).find(x=>x.email.toLowerCase()===session.user.email.toLowerCase());
  if(!mine){showAuth(`<h2>Accès non autorisé</h2><p>L'adresse <b>${esc(session.user.email)}</b> n'est pas dans la liste des personnes invitées. Demandez à l'administrateur de l'ajouter, puis reconnectez-vous.</p><button class="btn alt" id="lo2">Se déconnecter</button>`);$('#lo2').onclick=logout;return}
- ME=mine;$('#auth').hidden=true;$('#app').hidden=false;document.querySelector('.tabs').hidden=false;$('#logout').hidden=false;
+ ME=mine;$('#auth').hidden=true;$('#app').hidden=false;$('#tabs').hidden=false;home();
  await loadBiens();await loadDeps();await gInit();migCheck()}
 async function logout(){await sb.auth.signOut();ME=null;authForm()}
-function tab(t){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#tab-rev').hidden=t!=='rev';$('#tab-ges').hidden=t!=='ges';$('#annee').hidden=t!=='rev';document.querySelector('.hd').hidden=t!=='rev';if(t==='ges')gRender()}
+function home(){document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));$('#home').hidden=false;$('#tab-rev').hidden=true;$('#tab-ges').hidden=true}
+function tab(t){$('#home').hidden=true;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#tab-rev').hidden=t!=='rev';$('#tab-ges').hidden=t!=='ges';if(t==='ges')gRender();window.scrollTo(0,0)}
 
 // --- lecture de la facture
 const toCanvas=(img,max)=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c};
@@ -55,7 +56,7 @@ const srcKey=f=>`${f.name}|${f.size}|${f.lastModified}`;
 const toRow=r=>({...r,logement:r.bien_id,img:!!r.fichier_path});
 async function loadDeps(){D=must(await sb.from('depenses').select('*').order('date',{ascending:false})).map(toRow);render()}
 function bars(el,rows,key){const mx=Math.max(1,...rows.map(r=>r[1]));$(el).innerHTML=rows.map(r=>`<button class="row ${filter&&filter.k===key&&filter.v===r[2]?'on':''}" data-k="${key}" data-v="${esc(r[2])}"><span class="rl">${esc(r[0])}</span><span class="rb"><i style="width:${r[1]/mx*100}%"></i></span><span class="rv">${eur(r[1])}</span></button>`).join('')||'<p class="note">Aucune dépense pour le moment.</p>'}
-function render(){const d=D.filter(x=>x.date.startsWith(String(an)));$('#ya').textContent=an;$('#total').textContent=eur(sum(d));$('#hdt').textContent=eur(sum(d));$('#hdn').textContent=`${d.length} facture${d.length>1?'s':''} · ${an}`;$('#sub').textContent=d.length?`${d.length} facture${d.length>1?'s':''} enregistrée${d.length>1?'s':''}`:'Aucune facture enregistrée cette année';
+function render(){const d=D.filter(x=>x.date.startsWith(String(an)));$('#ya').textContent=an;$('#total').textContent=eur(sum(d));$('#sub').textContent=d.length?`${d.length} facture${d.length>1?'s':''} enregistrée${d.length>1?'s':''}`:'Aucune facture enregistrée cette année';
  bars('#blog',LOGS.map(l=>[l[1],sum(d.filter(x=>x.logement===l[0])),l[0]]).filter(r=>r[1]>0),'logement');
  bars('#bcat',CATS.map(c=>[c[0],sum(d.filter(x=>x.categorie===c[0])),c[0]]).filter(r=>r[1]>0),'categorie');
  let l=d;if(filter)l=d.filter(x=>x[filter.k]===filter.v);$('#reset').hidden=!filter;$('#ltitle').textContent=filter?`Dépenses : ${filter.k==='logement'?LOGN[filter.v]:filter.v} (${eur(sum(l))})`:'Dernières dépenses';
@@ -227,7 +228,7 @@ $('#gpanel')&&0;
 function bind(){
  $('#cat').innerHTML='<option value="">— Choisir une rubrique —</option>'+CATS.map(c=>`<option>${c[0]}</option>`).join('');$('#cat').onchange=hint;
  const y=new Date().getFullYear();$('#annee').innerHTML=[y,y-1,y-2].map(v=>`<option>${v}</option>`).join('');$('#annee').onchange=e=>{an=+e.target.value;filter=null;render()};
- document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.tab));$('#logout').onclick=logout;
+ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.tab));$('#logout').onclick=logout;$('#gohome').onclick=home;
  ['#f1','#f2'].forEach(s=>$(s).onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)scanFile(f)});
  $('#manuel').onclick=()=>{openModal();$('#scan').hidden=true;cur={};fill({});$('#vbox').hidden=!SR;$('#vtxt').textContent=''};$('#vbtn').onclick=dicter;
  $('#close').onclick=closeModal;$('#reset').onclick=()=>{filter=null;render()};
