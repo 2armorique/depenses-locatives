@@ -76,3 +76,4 @@ body.ro #gpanel [data-a],body.ro #subnav [data-s=new]{display:none}
 .li.new{background:#fff4e0;border-left:4px solid #e0a040;padding-left:8px;border-radius:6px}
 label.lk{text-decoration:underline;cursor:pointer;font-size:15px}
 .btn:disabled{opacity:.5;cursor:default}
+#prev{cursor:zoom-in}
