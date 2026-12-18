@@ -64,3 +64,4 @@ header.top nav.tabs{display:flex;max-width:760px;margin:0 auto}.tabs .tab{border
 body.simple .sbig{width:100%;font-size:19px;padding:18px 22px}
 .chks{display:flex;flex-direction:column;gap:6px}
 body.ro #gpanel [data-a],body.ro #subnav [data-s=new]{display:none}
+.pw{display:flex;gap:6px}.pw input{flex:1}.eye{background:#fff;border:1px solid var(--line);border-radius:8px;padding:0 12px;font:inherit;font-size:13px;color:var(--pri);cursor:pointer}
