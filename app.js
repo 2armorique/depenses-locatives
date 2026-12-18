@@ -37,7 +37,7 @@ function newPwd(){showAuth(`<h2>Nouveau mot de passe</h2><form id="af"><label>No
 async function start(){const {data:{session}}=await sb.auth.getSession();if(!session){authForm();return}
  const m=await sb.from('membres').select('*');const mine=(m.data||[]).find(x=>x.email.toLowerCase()===session.user.email.toLowerCase());
  if(!mine){showAuth(`<h2>Accès non autorisé</h2><p>L'adresse <b>${esc(session.user.email)}</b> n'est pas dans la liste des personnes invitées. Demandez à l'administrateur de l'ajouter, puis reconnectez-vous.</p><button class="btn alt" id="lo2">Se déconnecter</button>`);$('#lo2').onclick=logout;return}
- ME=mine;PM=perm();SIMPLE=PM.dep==='propres';document.body.classList.toggle('simple',SIMPLE);document.body.classList.toggle('ro',PM.ges==='lecture');$('#auth').hidden=true;$('#app').hidden=false;
+ ME=mine;PM=perm();SIMPLE=PM.dep==='propres';$('#hname').textContent='Bonjour '+(ME.nom||ME.email)+'.';document.body.classList.toggle('simple',SIMPLE);document.body.classList.toggle('ro',PM.ges==='lecture');$('#auth').hidden=true;$('#app').hidden=false;
  await loadBiens();await loadDeps();
  if(SIMPLE){$('#tabs').hidden=true;$('#htitle').hidden=false;$('#home').hidden=true;$('#tab-rev').hidden=true;$('#tab-ges').hidden=true;$('#simple').hidden=false;$('#shello').textContent='Bonjour '+(ME.nom||'');renderSimple();return}
  $('#htitle').hidden=true;$('#simple').hidden=true;$('#tabs').hidden=false;document.querySelector('[data-tab=rev]').hidden=PM.dep==='aucun';document.querySelector('[data-tab=ges]').hidden=PM.ges==='aucun';home();
@@ -273,7 +273,7 @@ function bind(){
  const y=new Date().getFullYear();$('#annee').innerHTML=[y,y-1,y-2].map(v=>`<option>${v}</option>`).join('');$('#annee').onchange=e=>{an=+e.target.value;filter=null;render()};
  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.tab));$('#logout').onclick=logout;$('#gohome').onclick=home;
  ['#f1','#f2'].forEach(s=>$(s).onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)scanFile(f)});
- $('#manuel').onclick=()=>{openModal();$('#scan').hidden=true;cur={};fill({});$('#vbox').hidden=!SR;$('#vtxt').textContent=''};$('#vbtn').onclick=dicter;
+ $('#manuel').onclick=()=>{openModal();$('#scan').hidden=true;cur={};fill({});$('#vbox').hidden=!SR;$('#vtxt').textContent='';$('#attbox').hidden=false};$('#vbtn').onclick=dicter;
  $('#close').onclick=closeModal;$('#reset').onclick=()=>{filter=null;render()};
  $('#form').onsubmit=async e=>{e.preventDefault();const f=e.target,err=m=>{$('#err').textContent=m};
   if(SIMPLE){const t=new Date().toISOString().slice(0,10),lim=new Date(Date.now()-366*864e5).toISOString().slice(0,10),m=+f.montant.value,ob=f.objet.value.trim();

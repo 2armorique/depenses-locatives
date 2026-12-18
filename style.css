@@ -77,3 +77,5 @@ body.ro #gpanel [data-a],body.ro #subnav [data-s=new]{display:none}
 label.lk{text-decoration:underline;cursor:pointer;font-size:15px}
 .btn:disabled{opacity:.5;cursor:default}
 #prev{cursor:zoom-in}
+.fbtn{text-align:center;margin-bottom:8px}.hello{font-size:18px;font-weight:600;color:var(--pri);margin:0 0 8px}.alts{margin-top:10px}.alts .lnk{font-size:inherit}
+.alts label.lk{display:inline;font-size:inherit}
