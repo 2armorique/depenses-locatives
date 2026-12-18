@@ -65,3 +65,12 @@ body.simple .sbig{width:100%;font-size:19px;padding:18px 22px}
 .chks{display:flex;flex-direction:column;gap:6px}
 body.ro #gpanel [data-a],body.ro #subnav [data-s=new]{display:none}
 .pw{display:flex;gap:6px}.pw input{flex:1}.eye{background:#fff;border:1px solid var(--line);border-radius:8px;padding:0 12px;font:inherit;font-size:13px;color:var(--pri);cursor:pointer}
+
+.it>div:first-child{flex:1 1 220px;min-width:0}
+.it .ac{display:grid;grid-template-columns:repeat(var(--n,3),104px);gap:6px;flex:0 0 auto;align-content:start}
+.it .ac .btn{width:100%;padding:7px 4px;font-size:13px;white-space:nowrap}
+@media(max-width:620px){.it{flex-wrap:wrap}.it .ac{width:100%;grid-template-columns:repeat(var(--n,3),1fr)}}
+.badge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:999px;background:#e5484d;color:#fff;font-size:12px;line-height:18px;text-align:center;margin-left:4px}
+#rbs.alert{border:2px solid #e0a040;background:#fffaf0}
+.warnbar{background:#fff0d6;border:1px solid #e0a040;color:#7a4a00;border-radius:10px;padding:10px 12px;margin:6px 0 8px;font-weight:600;font-size:14px}
+.li.new{background:#fff4e0;border-left:4px solid #e0a040;padding-left:8px;border-radius:6px}
