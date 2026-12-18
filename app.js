@@ -11,7 +11,9 @@ function toast(t,bad){const e=document.createElement('div');e.className='toast';
 const must=r=>{if(r.error){toast('Erreur : '+r.error.message,true);throw r.error}return r.data};
 // ---- fichiers (stockage en ligne)
 const extOf=(mime,name)=>mime==='application/pdf'?'pdf':(/\.(\w{2,4})$/.exec(name||'')||[])[1]||'jpg';
-async function upFile(blob,mime,name){const p=crypto.randomUUID()+'.'+extOf(mime,name);const r=await sb.storage.from('justificatifs').upload(p,blob,{contentType:mime||'application/octet-stream'});if(r.error){toast('Envoi du fichier impossible : '+r.error.message,true);throw r.error}return p}
+const slug=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+function fname(o,ext){const m=o&&o.montant!=null&&o.montant!==''?Number(o.montant).toFixed(2).replace('.',',')+'EUR':'';const parts=[o&&o.date,m,slug(o&&(o.objet||o.fournisseur))].filter(Boolean);return (parts.length?parts.join('_')+'_':'')+crypto.randomUUID().slice(0,8)+'.'+ext}
+async function upFile(blob,mime,name,o){const p=o?fname(o,extOf(mime,name)):crypto.randomUUID()+'.'+extOf(mime,name);const r=await sb.storage.from('justificatifs').upload(p,blob,{contentType:mime||'application/octet-stream'});if(r.error){toast('Envoi du fichier impossible : '+r.error.message,true);throw r.error}return p}
 async function fileUrl(p){const r=await sb.storage.from('justificatifs').createSignedUrl(p,600);return r.data&&r.data.signedUrl}
 async function openFile(p){const w=window.open('','_blank');const u=await fileUrl(p);if(u&&w)w.location=u;else if(w)w.close()}
 // ---- biens
@@ -135,7 +137,7 @@ async function saveQ(){if(imp){$('#imperr').textContent='Patientez : la lecture 
  Q.forEach((q,i)=>{if(!q.on)return;const a=q.a;if(!q.log||!a.date||!(a.montant>0)||!(a.fournisseur||'').trim()||a.cat==null){bad++;$('#ir'+i).classList.add('bad')}});
  if(bad){$('#imperr').textContent=`${bad} ligne${bad>1?'s':''} à compléter (logement, date, montant, fournisseur et rubrique sont obligatoires).`;return}
  $('#impsave').disabled=true;$('#imperr').textContent='Enregistrement en ligne…';
- try{for(const q of Q){if(!q.on)continue;const a=q.a,c=CATS[a.cat];const o={date:a.date,montant:a.montant,fournisseur:a.fournisseur.trim(),objet:(a.objet||'').trim(),categorie:c[0],rubrique:c[1],bien_id:q.log,src:q.key};if(q.blob){o.fichier_path=await upFile(q.blob,q.mime,q.f.name);o.mime=q.mime}must(await sb.from('depenses').insert(o));n++}}catch(e){$('#imperr').textContent='Enregistrement interrompu : '+(e.message||e);$('#impsave').disabled=false;await loadDeps();return}
+ try{for(const q of Q){if(!q.on)continue;const a=q.a,c=CATS[a.cat];const o={date:a.date,montant:a.montant,fournisseur:a.fournisseur.trim(),objet:(a.objet||'').trim(),categorie:c[0],rubrique:c[1],bien_id:q.log,src:q.key};if(q.blob){o.fichier_path=await upFile(q.blob,q.mime,q.f.name,o);o.mime=q.mime}must(await sb.from('depenses').insert(o));n++}}catch(e){$('#imperr').textContent='Enregistrement interrompu : '+(e.message||e);$('#impsave').disabled=false;await loadDeps();return}
  $('#impsave').disabled=false;closeImp();await loadDeps();toast(`${n} dépense${n>1?'s':''} enregistrée${n>1?'s':''}.`)}
 function closeImp(){$('#imp').hidden=true;Q=[];$('#imp0').hidden=false;$('#imp1').hidden=true;$('#implist').innerHTML='';document.body.style.overflow=''}
 function dl(n,b){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()}
@@ -155,7 +157,7 @@ async function migCheck(){const box=$('#mig');if(ME.role!=='admin'){box.hidden=t
 async function importRows(rows,btn){let n=0,sk=0;const code2id=c=>{const k=OLD[c]||c;const b=BIENS.find(b=>b.code===k);return b?b.id:null};
  const same=(a,b)=>(a.src&&a.src===b.src)||(a.date===b.date&&Math.abs(a.montant-b.montant)<.005&&strip(a.fournisseur)===strip(b.fournisseur));
  for(const x of rows){if(D.some(y=>same(y,x))){sk++;continue}let img=x.img;if(typeof img==='string')img=un64(img);const o={date:x.date,montant:x.montant,fournisseur:x.fournisseur,objet:x.objet||'',categorie:x.categorie,rubrique:x.rubrique,bien_id:code2id(x.logement),src:x.src||null};
-  try{if(img){o.mime=x.mime;o.fichier_path=await upFile(new Blob([img],{type:x.mime}),x.mime,'')}const r=await sb.from('depenses').insert(o).select().single();if(r.error)throw r.error;D.push(toRow(r.data));n++}catch(e){toast('Échec sur une dépense : '+(e.message||e),true)}}
+  try{if(img){o.mime=x.mime;o.fichier_path=await upFile(new Blob([img],{type:x.mime}),x.mime,'',o)}const r=await sb.from('depenses').insert(o).select().single();if(r.error)throw r.error;D.push(toRow(r.data));n++}catch(e){toast('Échec sur une dépense : '+(e.message||e),true)}}
  await loadDeps();toast(`${n} dépense${n>1?'s':''} transférée${n>1?'s':''}${sk?` (${sk} déjà présente${sk>1?'s':''})`:''}.`)}
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -280,13 +282,13 @@ function bind(){
    if(ob.length<3){err('Indiquez l\'objet de la dépense (par exemple : ampoules, joint de robinet).');return}
    if(!confirm(`Envoyer cette facture ?\n\nDate : ${fdate(f.date.value)}\nMontant : ${eur(m)}\nObjet : ${ob}`))return;
    const o={date:f.date.value,montant:m,fournisseur:f.fournisseur.value.trim()||'Non précisé',objet:ob,bien_id:logSel||null,auteur:ME.email.toLowerCase(),statut:'a_valider'},b=$('#save');b.disabled=true;err('');
-   try{let id=editId;if(editId)must(await sb.from('depenses').update(o).eq('id',editId));else{if(cur&&cur.blob){o.fichier_path=await upFile(cur.blob,cur.mime,'');o.mime=cur.mime}if(cur&&cur.src)o.src=cur.src;id=must(await sb.from('depenses').insert(o).select().single()).id}
+   try{let id=editId;if(editId)must(await sb.from('depenses').update(o).eq('id',editId));else{if(cur&&cur.blob){o.fichier_path=await upFile(cur.blob,cur.mime,'',o);o.mime=cur.mime}if(cur&&cur.src)o.src=cur.src;id=must(await sb.from('depenses').insert(o).select().single()).id}
     b.disabled=false;closeModal();await loadDeps();if(!editId)await notifier(id);await loadDeps()}catch(er){err('Envoi impossible : '+(er.message||er));b.disabled=false}return}
   if(!logSel){err('Choisissez le logement concerné.');return}if(!f.categorie.value){err('Choisissez une rubrique.');return}
   const c=CATS.find(x=>x[0]===f.categorie.value);const o={date:f.date.value,montant:+f.montant.value,fournisseur:f.fournisseur.value.trim(),objet:f.objet.value.trim(),categorie:f.categorie.value,rubrique:c[1],bien_id:logSel,maj:new Date().toISOString()};
   if(editId){const x=D.find(v=>v.id===editId);if(x&&x.auteur){o.statut=$('#stsel').value;o.rembourse_le=o.statut==='rembourse'?($('#rbd').value||new Date().toISOString().slice(0,10)):null}}
   const b=$('#save');b.disabled=true;err('');
-  try{if(editId)must(await sb.from('depenses').update(o).eq('id',editId));else{if(cur&&cur.blob){o.fichier_path=await upFile(cur.blob,cur.mime,'');o.mime=cur.mime}if(cur&&cur.src)o.src=cur.src;must(await sb.from('depenses').insert(o));an=+o.date.slice(0,4)||an;if([...$('#annee').options].some(x=>+x.value===an))$('#annee').value=an;filter=null}}
+  try{if(editId)must(await sb.from('depenses').update(o).eq('id',editId));else{if(cur&&cur.blob){o.fichier_path=await upFile(cur.blob,cur.mime,'',o);o.mime=cur.mime}if(cur&&cur.src)o.src=cur.src;must(await sb.from('depenses').insert(o));an=+o.date.slice(0,4)||an;if([...$('#annee').options].some(x=>+x.value===an))$('#annee').value=an;filter=null}}
   catch(er){err('Enregistrement impossible : '+(er.message||er));b.disabled=false;return}
   b.disabled=false;closeModal();await loadDeps();if(!$('#allm').hidden)renderAll()};
  $('#del').onclick=async()=>{if(editId){await delDep(editId);closeModal()}};
