@@ -10,9 +10,10 @@
 <div class="acts"><label class="btn big-btn sbig">📷 Photographier une facture<input type="file" id="sf1" accept="image/*" capture="environment" hidden></label><button class="btn alt sbig" id="sman">✍️ Saisir ou dicter</button></div><p class="note"><label class="lk">Ou enregistrer un fichier de facture (photo, PDF…)<input type="file" id="sf2" accept="image/*,application/pdf" hidden></label></p></div>
 <div class="card"><div class="bar"><h2>Mes factures</h2></div><div class="sub" id="ssum"></div><div id="slist"></div></div></div>
 <div id="tab-rev" hidden>
- <section class="hero card"><div><span class="lbl">Total des dépenses <b id="ya"></b></span><select id="annee" aria-label="Année" style="width:auto;margin-left:8px"></select><div class="big" id="total">0 €</div><div class="sub" id="sub"></div></div>
-  <div class="acts"><label class="btn big-btn sbig">📷 Photographier une facture<input type="file" id="f1" accept="image/*" capture="environment" hidden></label><button class="btn alt sbig" id="manuel">✍️ Saisir ou dicter</button></div>
-  <p class="note alts"><label class="lk">Enregistrer un fichier (photo, PDF…)<input type="file" id="f2" accept="image/*,application/pdf" hidden></label> · <button class="lnk" id="bimp">Importer un dossier de factures</button></p></section>
+ <section class="hero card">
+  <div class="acts ctr"><label class="btn big-btn sbig">📷 Photographier une facture<input type="file" id="f1" accept="image/*" capture="environment" hidden></label></div>
+  <div class="tline"><span class="lbl">Total des dépenses <b id="ya"></b></span><select id="annee" aria-label="Année" style="width:auto"></select><span class="big" id="total">0 €</span><span class="sub" id="sub"></span></div>
+  <p class="note alts ctr"><button class="lnk" id="manuel">✍️ Saisir ou dicter</button> · <label class="lk">Enregistrer un fichier (photo, PDF…)<input type="file" id="f2" accept="image/*,application/pdf" hidden></label> · <button class="lnk" id="bimp">Importer un dossier de factures</button></p></section>
  <section class="card acc" id="rbs" hidden></section>
  <section class="card acc" id="accl"><div class="bar"><h2 class="acch" id="ltitle">Dernières dépenses</h2><span><button class="lnk" id="reset" hidden>Tout afficher</button><button class="btn alt sm" id="ball">Tout voir et modifier</button></span></div><div class="accb"><div class="tools"><select id="ordl" aria-label="Classement"><option value="date">Plus récentes d'abord</option><option value="pasc">Prix croissant</option><option value="pdesc">Prix décroissant</option></select></div><div id="liste"></div></div></section>
  <section class="card acc"><h2 class="acch">Dépenses par logement</h2><div class="accb"><div id="blog"></div></div></section>
