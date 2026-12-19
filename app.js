@@ -1,5 +1,5 @@
 const SB_URL='https://dtsdcrpvmlkrmbbceuxy.supabase.co',SB_KEY='sb_publishable_tH1xgrlwyjGtOcG0c5471Q_2pKS-tOq';
-const sb=supabase.createClient(SB_URL,SB_KEY);
+let sb=supabase.createClient(SB_URL,SB_KEY);const SB_REAL=sb;let DEMO=false;
 const $=s=>document.querySelector(s),eur=n=>(n||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -28,7 +28,7 @@ async function loadBiens(){BIENS=must(await sb.from('biens').select('*').order('
 // ---- connexion
 function eyes(){document.querySelectorAll('#auth .eye').forEach(b=>b.onclick=()=>{const i=b.previousElementSibling,v=i.type==='password';i.type=v?'text':'password';b.textContent=v?'Masquer':'Afficher'})}
 function showAuth(html){$('#auth').hidden=false;$('#app').hidden=true;$('#tabs').hidden=true;$('#htitle').hidden=true;document.body.classList.remove('simple');$('#auth').innerHTML=`<div class="card auth">${html}</div>`;eyes()}
-function authForm(msg){showAuth(`<h2>LocationsAssistance</h2><p class="note">Accès réservé aux personnes invitées.</p><form id="af"><label>Adresse e-mail<input type="email" name="e" required autocomplete="username"></label><label>Mot de passe<span class="pw"><input type="password" name="p" minlength="6" required autocomplete="current-password"><button type="button" class="eye" aria-label="Afficher le mot de passe">Afficher</button></span></label><div class="err" id="aerr">${msg||''}</div><button class="btn big-btn" name="in">Se connecter</button><button type="button" class="btn alt" id="asu">Créer mon compte (première connexion)</button><button type="button" class="lnk" id="afg">Mot de passe oublié</button></form>`);
+function authForm(msg){showAuth(`<h2>LocationsAssistance</h2><p class="note">Accès réservé aux personnes invitées.</p><form id="af"><label>Adresse e-mail<input type="email" name="e" required autocomplete="username"></label><label>Mot de passe<span class="pw"><input type="password" name="p" minlength="6" required autocomplete="current-password"><button type="button" class="eye" aria-label="Afficher le mot de passe">Afficher</button></span></label><div class="err" id="aerr">${msg||''}</div><button class="btn big-btn" name="in">Se connecter</button><button type="button" class="btn alt" id="asu">Créer mon compte (première connexion)</button><button type="button" class="lnk" id="afg">Mot de passe oublié</button></form><div class="demo"><p class="note">Envie de découvrir l'application sans compte ?</p><button type="button" class="btn alt" id="dmo1">Essayer la démonstration (propriétaire)</button><button type="button" class="btn alt" id="dmo2">Démonstration : interface du personnel d'entretien</button></div>`);$('#dmo1').onclick=()=>demoGo('admin');$('#dmo2').onclick=()=>demoGo('menage');
  const f=$('#af'),err=m=>$('#aerr').textContent=m;
  f.onsubmit=async e=>{e.preventDefault();const r=await sb.auth.signInWithPassword({email:f.e.value.trim(),password:f.p.value});if(r.error)err(r.error.message.includes('Invalid')?'E-mail ou mot de passe incorrect.':r.error.message.includes('not confirmed')?'Adresse non confirmée : cliquez sur le lien reçu par e-mail.':r.error.message);else start()};
  $('#asu').onclick=async()=>{if(!f.e.value||f.p.value.length<6){err('Saisissez votre e-mail et un mot de passe de 6 caractères minimum.');return}const r=await sb.auth.signUp({email:f.e.value.trim(),password:f.p.value,options:{emailRedirectTo:location.origin+location.pathname}});if(r.error)err(r.error.message);else if(r.data.session)start();else err('Un e-mail de confirmation vous a été envoyé : cliquez sur le lien, puis connectez-vous.')};
@@ -44,7 +44,8 @@ async function start(){const {data:{session}}=await sb.auth.getSession();if(!ses
  if(PM.ges!=='aucun')await gInit();render();migCheck()}
 let PM={dep:'tout',ges:'modifier'},SIMPLE=false;
 function perm(){const r=ME.role,d=ME.droits||{};return{dep:r==='admin'?'tout':d.depenses||(r==='gestionnaire'?'tout':'propres'),ges:r==='admin'?'modifier':d.gestion||(r==='gestionnaire'?'modifier':'aucun')}}
-async function logout(){await sb.auth.signOut();ME=null;authForm()}
+async function logout(){if(DEMO){location.reload();return}await sb.auth.signOut();ME=null;authForm()}
+function demoGo(kind){if(!DEMO){sb=demoClient();DEMO=true}sb.setEmail(kind==='menage'?sb.menageEmail:sb.adminEmail);$('#demobar').hidden=false;$('#demoto').textContent=kind==='menage'?"Voir l'interface du propriétaire":"Voir l'interface du personnel d'entretien";$('#demoto').onclick=()=>demoGo(kind==='menage'?'admin':'menage');start()}
 function home(){document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));$('#home').hidden=false;$('#tab-rev').hidden=true;$('#tab-ges').hidden=true}
 function tab(t){$('#home').hidden=true;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#tab-rev').hidden=t!=='rev';$('#tab-ges').hidden=t!=='ges';if(t==='ges')gRender();window.scrollTo(0,0)}
 
@@ -153,7 +154,7 @@ function exportXlsx(){const [n,b]=xlsxBlob();dl(n,b)}
 const un64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
 const OLD={rdc:'rdc',e1g:'e1g',e1d:'e1d',e2:'e2',commun:'immeuble'};
 function oldDb(){return new Promise(r=>{if(!indexedDB.databases){r(null);return}const q=indexedDB.open('compta-locations');q.onerror=()=>r(null);q.onupgradeneeded=()=>{q.transaction.abort();r(null)};q.onsuccess=()=>{const d=q.result;if(!d.objectStoreNames.contains('dep')){r(null);return}d.transaction('dep').objectStore('dep').getAll().onsuccess=e=>r(e.target.result)}})}
-async function migCheck(){const box=$('#mig');if(ME.role!=='admin'){box.hidden=true;return}let rows=null;try{rows=await oldDb()}catch(e){}if(!rows||!rows.length||localStorage.getItem('migDone')==='1'){box.hidden=true;return}
+async function migCheck(){const box=$('#mig');if(DEMO||ME.role!=='admin'){box.hidden=true;return}let rows=null;try{rows=await oldDb()}catch(e){}if(!rows||!rows.length||localStorage.getItem('migDone')==='1'){box.hidden=true;return}
  box.hidden=false;box.innerHTML=`<h2>Dépenses trouvées sur cet appareil</h2><p>${rows.length} dépense${rows.length>1?'s':''} enregistrée${rows.length>1?'s':''} dans ce navigateur avant le passage en ligne. Les transférer vers la base partagée ? Les doublons sont ignorés.</p><button class="btn" id="migb">Transférer maintenant</button> <button class="lnk" id="migs">Ne plus proposer</button>`;
  $('#migs').onclick=()=>{localStorage.setItem('migDone','1');box.hidden=true};
  $('#migb').onclick=async()=>{$('#migb').disabled=true;await importRows(rows.map(x=>({...x,img:x.img||null})),'migb');localStorage.setItem('migDone','1');box.hidden=true}}
@@ -309,5 +310,5 @@ async function init(){bind();
  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}
 async function verCheck(){const el=$('#ver');if(!window.BUILD){el.textContent='Version inconnue';return}el.textContent='Version publiée le '+fv(window.BUILD);
  try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.build&&new Date(j.build)>new Date(window.BUILD)){$('#upd').hidden=false;el.textContent+=' (obsolète : dernière version publiée le '+fv(j.build)+')'}else el.textContent+=' · à jour'}catch(e){el.textContent+=' · vérification impossible (hors ligne)'}}
-async function majApp(){$('#updb').textContent='Mise à jour…';try{for(const f of ['','index.html','style.css','version.js','parse.js','app.js'])await fetch(f||location.pathname,{cache:'reload'})}catch(e){}location.reload()}
+async function majApp(){$('#updb').textContent='Mise à jour…';try{for(const f of ['','index.html','style.css','version.js','parse.js','demo.js','app.js'])await fetch(f||location.pathname,{cache:'reload'})}catch(e){}location.reload()}
 verCheck();init();
