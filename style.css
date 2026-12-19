@@ -79,3 +79,8 @@ label.lk{text-decoration:underline;cursor:pointer;font-size:15px}
 #prev{cursor:zoom-in}
 .fbtn{text-align:center;margin-bottom:8px}.hello{font-size:18px;font-weight:600;color:var(--pri);margin:0 0 8px}.alts{margin-top:10px}.alts .lnk{font-size:inherit}
 .alts label.lk{display:inline;font-size:inherit}
+
+.home h1,#auth h2{text-align:center}
+.acch{cursor:pointer;display:flex;align-items:center;gap:8px;user-select:none;margin:0}.acch::before{content:'▸';color:var(--pri);transition:transform .15s}
+.acc.open .acch::before{transform:rotate(90deg)}.acc.open .acch{margin-bottom:10px}.acc:not(.open) .accb{display:none}.acc .bar .acch{flex:1;margin-bottom:0}.acc.open .bar{margin-bottom:10px}
+.home .hello{text-align:center}

@@ -1,10 +1,10 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mes dépenses locatives</title><meta name="theme-color" content="#1d4e89"><link rel="stylesheet" href="style.css"></head><body>
-<header class="top"><div class="w simplehead" id="htitle" hidden>Mes factures</div><nav class="w tabs" id="tabs" hidden><button class="tab" data-tab="rev">Dépenses</button><button class="tab" data-tab="ges">Gestion de l'immeuble</button></nav></header>
+<title>LocationsAssistance</title><meta name="theme-color" content="#1d4e89"><link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><div class="w simplehead" id="htitle" hidden>Mes factures</div><nav class="w tabs" id="tabs" hidden><button class="tab" data-tab="rev">Dépenses</button><button class="tab" data-tab="ges">Immeubles</button></nav></header>
 <section id="auth" class="w" hidden></section>
-<main class="w" id="app" hidden><div id="home" class="card home"><h1>Mes dépenses locatives</h1><p class="hello" id="hname"></p><p class="lead">Un seul endroit, partagé et sécurisé, pour suivre et gérer vos locations meublées de Saint-Renan, et les prochains biens.</p>
+<main class="w" id="app" hidden><div id="home" class="card home"><h1>LocationsAssistance</h1><p class="hello" id="hname"></p><p class="lead">Un seul endroit, partagé et sécurisé, pour suivre et gérer vos locations meublées de Saint-Renan, et les prochains biens.</p>
 <div class="hgrid"><div><h3>Dépenses</h3><ul><li>Photographier ou importer une facture : lecture automatique</li><li>Classement par rubrique fiscale et par logement</li><li>Totaux de l'année et export Excel pour la déclaration</li></ul></div>
-<div><h3>Gestion de l'immeuble</h3><ul><li>Immeubles et logements, en nombre illimité</li><li>Annuaire des intervenants : un appel ou un e-mail en un clic</li><li>Taxes, échéances et justificatifs</li><li>Rubriques à votre mesure et guide de reprise</li></ul></div></div>
+<div><h3>Immeubles</h3><ul><li>Immeubles et logements, en nombre illimité</li><li>Annuaire des intervenants : un appel ou un e-mail en un clic</li><li>Taxes, échéances et justificatifs</li><li>Rubriques à votre mesure et guide de reprise</li></ul></div></div>
 <p class="note">Accès réservé aux personnes invitées. Choisissez un onglet ci-dessus pour commencer.</p></div>
 <div id="simple" hidden><div class="card"><h2 id="shello">Bonjour</h2><p class="note">Photographiez la facture que vous avez payée : elle est envoyée automatiquement.</p>
 <div class="acts"><label class="btn big-btn sbig">📷 Photographier une facture<input type="file" id="sf1" accept="image/*" capture="environment" hidden></label><button class="btn alt sbig" id="sman">✍️ Saisir ou dicter</button></div><p class="note"><label class="lk">Ou enregistrer un fichier de facture (photo, PDF…)<input type="file" id="sf2" accept="image/*,application/pdf" hidden></label></p></div>
@@ -14,15 +14,15 @@
   <div class="acts"><label class="btn big-btn sbig">📷 Photographier une facture<input type="file" id="f1" accept="image/*" capture="environment" hidden></label><button class="btn alt sbig" id="manuel">✍️ Saisir ou dicter</button></div>
   <p class="note alts"><label class="lk">Enregistrer un fichier (photo, PDF…)<input type="file" id="f2" accept="image/*,application/pdf" hidden></label> · <button class="lnk" id="bimp">Importer un dossier de factures</button></p></section>
  <section class="card" id="rbs" hidden></section>
- <section class="card"><h2>Par logement</h2><div id="blog"></div></section>
- <section class="card"><h2>Par rubrique fiscale</h2><div id="bcat"></div></section>
- <section class="card"><div class="bar"><h2 id="ltitle">Dernières dépenses</h2><span><button class="lnk" id="reset" hidden>Tout afficher</button><button class="btn alt sm" id="ball">Tout voir et modifier</button></span></div><div id="liste"></div></section>
- <section class="card"><h2>Exporter</h2><p class="note">Les données sont enregistrées en ligne et partagées avec les personnes invitées.</p>
-  <button class="btn alt" id="bx">Excel de l'année</button></section>
+ <section class="card acc"><h2 class="acch">Dépenses par logement</h2><div class="accb"><div id="blog"></div></div></section>
+ <section class="card acc"><h2 class="acch">Dépenses par rubrique fiscale</h2><div class="accb"><div id="bcat"></div></div></section>
+ <section class="card acc" id="accl"><div class="bar"><h2 class="acch" id="ltitle">Dernières dépenses</h2><span><button class="lnk" id="reset" hidden>Tout afficher</button><button class="btn alt sm" id="ball">Tout voir et modifier</button></span></div><div class="accb"><div id="liste"></div></div></section>
+ <section class="card acc"><h2 class="acch">Export : les données sur Excel</h2><div class="accb"><p class="note">Les données sont enregistrées en ligne et partagées avec les personnes invitées.</p>
+  <button class="btn alt" id="bx">Excel de l'année</button></div></section>
 </div>
 <div id="tab-ges" hidden><div class="card" id="mig" hidden></div><div class="subnav" id="subnav"></div><div id="gpanel"></div></div>
 </main>
-<footer class="w note"><div class="fbtn"><button class="lnk" id="gohome">Accueil</button> <button class="lnk" id="logout">Se déconnecter</button></div><div id="ver" class="ver"></div><div id="upd" class="upd" hidden>Une version plus récente est disponible. <button class="btn sm" id="updb">Mettre à jour</button></div>Application pratique destinée à faciliter l'enregistrement des dépenses locatives et la déclaration des revenus.</footer>
+<footer class="w note"><div class="fbtn"><button class="lnk" id="gohome">Accueil</button> <button class="lnk" id="logout">Se déconnecter</button></div><div id="ver" class="ver"></div><div id="upd" class="upd" hidden>Une version plus récente est disponible. <button class="btn sm" id="updb">Mettre à jour</button></div>LocationsAssistance facilite l'enregistrement des dépenses locatives et la déclaration des revenus des meublés.</footer>
 <div id="allm" class="modal" hidden><div class="sheet wide">
  <div class="bar"><h2 id="allt">Toutes les dépenses</h2><button class="x" id="allx" aria-label="Fermer">×</button></div>
  <div class="tools"><input id="q" placeholder="Rechercher (fournisseur, objet, rubrique…)"><select id="ord"><option value="desc">Plus récentes d'abord</option><option value="asc">Plus anciennes d'abord</option></select><select id="fl"></select></div>
