@@ -3,11 +3,11 @@
 <div id="demobar" class="demobar" hidden><span>Mode démonstration : les données sont fictives et ne sont pas enregistrées.</span> <button class="lnk" id="demohelp">Comment ça marche ?</button> · <button class="lnk" id="demoto"></button> · <button class="lnk" id="demoq" onclick="location.reload()">Quitter la démonstration</button></div>
 <header class="top"><div class="w simplehead" id="htitle" hidden>Mes factures</div><nav class="w tabs" id="tabs" hidden><button class="tab" data-tab="rev">Dépenses</button><button class="tab" data-tab="ges">Immeubles</button></nav></header>
 <section id="auth" class="w" hidden></section>
-<main class="w" id="app" hidden><div id="home" class="card home"><h1>LocationsAssistance</h1><p class="hello" id="hname"></p><p class="lead">Un seul endroit, partagé et sécurisé, pour suivre et gérer vos locations meublées de Saint-Renan, et les prochains biens.</p>
+<main class="w" id="app" hidden><div id="home" class="card home"><h1>LocationsAssistance</h1><p class="hello" id="hname"></p><p class="note esp" id="espline" hidden></p><p class="lead">Un seul endroit, partagé et sécurisé, pour suivre et gérer vos locations meublées.</p>
 <div class="hgrid"><div><h3>Dépenses</h3><ul><li>Photographier ou importer une facture : lecture automatique</li><li>Classement par rubrique fiscale et par logement</li><li>Totaux de l'année et export Excel pour la déclaration</li></ul></div>
 <div><h3>Immeubles</h3><ul><li>Immeubles et logements, en nombre illimité</li><li>Annuaire des intervenants : un appel ou un e-mail en un clic</li><li>Taxes, échéances et justificatifs</li><li>Rubriques à votre mesure et guide de reprise</li></ul></div></div>
-<p class="note">Accès réservé aux personnes invitées. Choisissez un onglet ci-dessus pour commencer.</p></div>
-<div id="simple" hidden><div class="card"><h2 id="shello">Bonjour</h2><p class="note">Photographiez la facture que vous avez payée. Elle est envoyée directement pour enregistrement et pour remboursement immédiat.</p>
+<p class="note">Choisissez un onglet ci-dessus pour commencer.</p></div>
+<div id="simple" hidden><div class="card"><h2 id="shello">Bonjour</h2><p class="note esp" id="sespline" hidden></p><p class="note">Photographiez la facture que vous avez payée. Elle est envoyée directement pour enregistrement et pour remboursement immédiat.</p>
 <div class="acts"><label class="btn big-btn sbig">📷 Photographier une facture<input type="file" id="sf1" accept="image/*" capture="environment" hidden></label><button class="btn alt sbig" id="sman">✍️ Saisir ou dicter</button></div><p class="note"><label class="lk">Ou enregistrer un fichier de facture (photo, PDF…)<input type="file" id="sf2" accept="image/*,application/pdf" hidden></label></p></div>
 <div class="card"><div class="bar"><h2>Mes factures</h2></div><div class="sub" id="ssum"></div><div id="slist"></div></div></div>
 <div id="tab-rev" hidden>

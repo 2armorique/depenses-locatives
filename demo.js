@@ -63,7 +63,7 @@ function demoClient(){
   setEmail(e){email=e},
   auth:{getSession:async()=>({data:{session:{user:{email}}}}),signOut:async()=>{location.reload()},refreshSession:async()=>({}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}},signInWithPassword:async()=>({error:{message:'Démonstration'}}),signUp:async()=>({error:{message:'Démonstration'}}),resetPasswordForEmail:async()=>({error:null}),updateUser:async()=>({error:null})},
   from:builder,
-  rpc:async n=>({data:n==='email_configure'?true:[],error:null}),
+  rpc:async n=>({data:n==='email_configure'?true:n==='mes_espaces'?[{espace_id:'demo',nom:'12 rue des Goélands',statut:'actif',role:'admin'}]:n==='est_plateforme'?false:n==='choisir_espace'?null:[],error:null}),
   storage:{from:()=>({upload:async(p,b)=>{files.set(p,b);return {error:null}},createSignedUrl:async p=>({data:files.has(p)?{signedUrl:URL.createObjectURL(files.get(p))}:null}),remove:async p=>{(p||[]).forEach(x=>files.delete(x));return {error:null}}})},
   functions:{invoke:async(n,o)=>{const b=(o&&o.body)||{};if(b.action==='facture'){const d=db.depenses.find(x=>x.id===b.id);if(d)d.notifie_le=new Date().toISOString()}toast('Démonstration : aucun e-mail réel n\'est envoyé.');return {data:{ok:true},error:null}}},
   adminEmail:ME_ADMIN,menageEmail:ME_MENAGE
