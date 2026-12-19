@@ -13,10 +13,11 @@
  <section class="hero card"><div><span class="lbl">Total des dépenses <b id="ya"></b></span><select id="annee" aria-label="Année" style="width:auto;margin-left:8px"></select><div class="big" id="total">0 €</div><div class="sub" id="sub"></div></div>
   <div class="acts"><label class="btn big-btn sbig">📷 Photographier une facture<input type="file" id="f1" accept="image/*" capture="environment" hidden></label><button class="btn alt sbig" id="manuel">✍️ Saisir ou dicter</button></div>
   <p class="note alts"><label class="lk">Enregistrer un fichier (photo, PDF…)<input type="file" id="f2" accept="image/*,application/pdf" hidden></label> · <button class="lnk" id="bimp">Importer un dossier de factures</button></p></section>
- <section class="card" id="rbs" hidden></section>
+ <section class="card acc" id="rbs" hidden></section>
+ <section class="card acc" id="accl"><div class="bar"><h2 class="acch" id="ltitle">Dernières dépenses</h2><span><button class="lnk" id="reset" hidden>Tout afficher</button><button class="btn alt sm" id="ball">Tout voir et modifier</button></span></div><div class="accb"><div class="tools"><select id="ordl" aria-label="Classement"><option value="date">Plus récentes d'abord</option><option value="pasc">Prix croissant</option><option value="pdesc">Prix décroissant</option></select></div><div id="liste"></div></div></section>
  <section class="card acc"><h2 class="acch">Dépenses par logement</h2><div class="accb"><div id="blog"></div></div></section>
  <section class="card acc"><h2 class="acch">Dépenses par rubrique fiscale</h2><div class="accb"><div id="bcat"></div></div></section>
- <section class="card acc" id="accl"><div class="bar"><h2 class="acch" id="ltitle">Dernières dépenses</h2><span><button class="lnk" id="reset" hidden>Tout afficher</button><button class="btn alt sm" id="ball">Tout voir et modifier</button></span></div><div class="accb"><div id="liste"></div></div></section>
+ 
  <section class="card acc"><h2 class="acch">Exporter les données sur Excel</h2><div class="accb"><p class="note">Les données sont enregistrées en ligne et partagées avec les personnes invitées.</p>
   <button class="btn alt" id="bx">Excel de l'année</button></div></section>
 </div>
@@ -25,7 +26,7 @@
 <footer class="w note"><div class="fbtn"><button class="lnk" id="gohome">Accueil</button> <button class="lnk" id="logout">Se déconnecter</button></div><div id="ver" class="ver"></div><div id="upd" class="upd" hidden>Une version plus récente est disponible. <button class="btn sm" id="updb">Mettre à jour</button></div>LocationsAssistance facilite l'enregistrement des dépenses locatives et la déclaration des revenus des meublés.</footer>
 <div id="allm" class="modal" hidden><div class="sheet wide">
  <div class="bar"><h2 id="allt">Toutes les dépenses</h2><button class="x" id="allx" aria-label="Fermer">×</button></div>
- <div class="tools"><input id="q" placeholder="Rechercher (fournisseur, objet, rubrique…)"><select id="ord"><option value="desc">Plus récentes d'abord</option><option value="asc">Plus anciennes d'abord</option></select><select id="fl"></select></div>
+ <div class="tools"><input id="q" placeholder="Rechercher (fournisseur, objet, rubrique…)"><select id="ord"><option value="desc">Plus récentes d'abord</option><option value="asc">Plus anciennes d'abord</option><option value="pasc">Prix croissant</option><option value="pdesc">Prix décroissant</option></select><select id="fl"></select></div>
  <p class="note">Touchez une ligne pour modifier ou supprimer la dépense.</p><div id="allist"></div></div></div>
 <div id="imp" class="modal" hidden><div class="sheet wide">
  <div class="bar"><h2>Importer un dossier de factures</h2><button class="x" id="impx" aria-label="Fermer">×</button></div>
